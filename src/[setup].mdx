@@ -72,12 +72,14 @@ Jeasx expects a configuration file in the project root. The following defaults a
 ```js
 // Every option may also be an async function returning a Promise.
 export default {
+  // esbuild options are used when running on Node.js
   /** @type {() => import("esbuild").BuildOptions} */
   ESBUILD_SERVER_OPTIONS: () => ({}),
 
   /** @type {() => import("esbuild").BuildOptions} */
   ESBUILD_BROWSER_OPTIONS: () => ({}),
 
+  // Bun options are used instead when running on Bun
   /** @type {() => import("bun").BuildConfig} */
   BUN_SERVER_OPTIONS: () => ({}),
 
