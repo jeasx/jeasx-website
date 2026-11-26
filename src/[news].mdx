@@ -27,6 +27,75 @@ import Next from "./components/Next";
 
 <Lead>All releases with their highlights, changes and upgrade notes, newest first.</Lead>
 
+## 2026-11-26 - Jeasx 3.1.0 released
+
+### ✨ Features
+
+- **First-class Bun support.** When Jeasx runs on Bun, it bundles with
+  Bun's native bundler (`Bun.build`) instead of `esbuild`. This way, Bun can both
+  build and run your project without a separate bundler.
+
+  The `jeasx` command runs on Node by default. To run it on Bun, pass the
+  `--bun` flag (or its shortcut `-b`), e.g. `bun --bun jeasx dev`. To use Bun
+  without the flag (e.g. `bun jeasx dev`), add a `bunfig.toml` to your project:
+
+  ```toml
+  [run]
+  bun = true
+  ```
+
+  Bun and esbuild produce the same `dist` layout, so you can mix and match:
+  build with Bun and run on Node, or build with esbuild and run on Bun.
+  This keeps Jeasx independent of a single bundler: if either Bun or esbuild
+  stalls as a project, you can switch to the other.
+
+  Bun's bundler is configured via the new `BUN_SERVER_OPTIONS` and
+  `BUN_BROWSER_OPTIONS` functions in `jeasx.config.js`, just like esbuild
+  via `ESBUILD_SERVER_OPTIONS` and `ESBUILD_BROWSER_OPTIONS`:
+
+  ```js
+  // jeasx.config.js
+  export default {
+    /** @type {() => import("bun").BuildConfig} */
+    BUN_SERVER_OPTIONS: () => ({}),
+
+    /** @type {() => import("bun").BuildConfig} */
+    BUN_BROWSER_OPTIONS: () => ({}),
+  };
+  ```
+
+  For type hints, install `@types/bun` as a dev dependency.
+
+  Like all options in `jeasx.config.js`, these functions may be `async`
+  (returning a `Promise<import("bun").BuildConfig>`), e.g. to import
+  build-only plugins lazily.
+
+  Bun's options are similar to esbuild's, but not identical (e.g.
+  `entrypoints` instead of `entryPoints`, `target` instead of `platform`,
+  `naming` instead of `assetNames`), so existing esbuild options can usually
+  be ported with small changes. See the
+  [Bun bundler docs](https://bun.com/docs/bundler) for all options.
+
+### 🔄 Changes
+
+- **Manifest file renamed.** The production route/file mapping moved
+  from `dist/[--metadata--].js` to `dist/.jeasx.manifest.js`. It is no
+  longer a route-like file name and is excluded from the static file
+  mapping. Rebuild existing `dist` folders with `jeasx build` before running
+  `jeasx start`. Since the new file name starts with a dot, make sure your
+  deployment doesn't skip dotfiles (e.g. copy/rsync globs, upload tools or
+  `.dockerignore` patterns), otherwise the production server won't start.
+- **Build split into bundle and manifest steps.** `build.js` was replaced by
+  `bundle-esbuild.js`/`bundle-bun.js` (bundling) and `build-manifest.js`
+  (route and file mapping for production). This only matters if you call
+  these scripts directly (e.g. in an ejected setup like `jeasx-develop`).
+- **Bundler logged on startup.** `jeasx dev` and `jeasx build` now print
+  which bundler (esbuild or Bun) and version they use.
+
+### 📦 Dependency updates
+
+- `@types/node@26.6.11`
+
 ## 2026-11-20 - Jeasx 3.0.2 released
 
 ### 🐛 Fixes

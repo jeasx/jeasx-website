@@ -23,7 +23,7 @@ import IconAttention from "./icons/IconAttention.svg";
   }
 >
 <Lead>
-Jeasx offers minimal and sensible default settings to help you get started quickly, while also giving you full control to customize key aspects. You can adapt all plugins and configuration options provided by esbuild and Fastify to perfectly match and grow your project’s requirements.
+Jeasx offers minimal and sensible default settings to help you get started quickly, while also giving you full control to customize key aspects. You can adapt all plugins and configuration options provided by esbuild (or Bun) and Fastify to perfectly match and grow your project’s requirements.
 </Lead>
 
 <a id="environment-variables"></a>
@@ -61,9 +61,9 @@ The port number that the server should listen on. Defaults to `3000`.
 
 <a id="jeasx-config"></a>
 
-## Configure esbuild and Fastify via `jeasx.config.js`
+## Configure esbuild, Bun and Fastify via `jeasx.config.js`
 
-The configuration object from `jeasx.config.js` is imported directly into both the build process and server runtime and provides essential options for `esbuild` and `Fastify`, allowing you to use the full power of JavaScript (e.g. package imports) to build advanced setups. All options can also be async functions, e.g. to import build-only plugins lazily, so they aren't loaded in production.
+The configuration object from `jeasx.config.js` is imported directly into both the build process and server runtime and provides essential options for `esbuild`, `Bun` and `Fastify`, allowing you to use the full power of JavaScript (e.g. package imports) to build advanced setups. All options can also be async functions, e.g. to import build-only plugins lazily, so they aren't loaded in production.
 
 **Please note:** `jeasx.config.js` is not compiled by esbuild by default, so it can't contain JSX or TypeScript. If you need them, write your config as `jeasx.config.jsx` (or `.tsx`) and compile it with your own npm script:
 
@@ -82,6 +82,12 @@ export default {
   /** @type {() => import("esbuild").BuildOptions} */
   ESBUILD_BROWSER_OPTIONS: () => ({}),
 
+  /** @type {() => import("bun").BuildConfig} */
+  BUN_SERVER_OPTIONS: () => ({}),
+
+  /** @type {() => import("bun").BuildConfig} */
+  BUN_BROWSER_OPTIONS: () => ({}),
+
   /** @type {(fastify: import("fastify").FastifyInstance) => import("fastify").FastifyInstance | Promise<import("fastify").FastifyInstance>} */
   FASTIFY_SERVER: (fastify) => fastify,
 
@@ -95,7 +101,7 @@ export default {
 
 ### ESBUILD_SERVER_OPTIONS
 
-Useful to enhance esbuild for compiling server code with existing plugins ([Jeasx config at GitHub](https://github.com/jeasx/jeasx/blob/main/build.js)). The esbuild website provides a detailed explanation of [all configuration options](https://esbuild.github.io/api/).
+Useful to enhance esbuild for compiling server code with existing plugins ([Jeasx config at GitHub](https://github.com/jeasx/jeasx/blob/main/bundle-esbuild.js)). The esbuild website provides a detailed explanation of [all configuration options](https://esbuild.github.io/api/).
 
 If you want to use MDX (with or without plugins), see [MDX](/jsx#mdx) for a complete configuration.
 
@@ -103,7 +109,7 @@ If you want to use MDX (with or without plugins), see [MDX](/jsx#mdx) for a comp
 
 ### ESBUILD_BROWSER_OPTIONS
 
-Useful to configure build options for the browser bundle ([Jeasx config at GitHub](https://github.com/jeasx/jeasx/blob/main/build.js)), e.g. reconfigure the browser target of esbuild or define environment variables for JavaScript bundles. Full documentation at [esbuild website](https://esbuild.github.io/api/#target).
+Useful to configure build options for the browser bundle ([Jeasx config at GitHub](https://github.com/jeasx/jeasx/blob/main/bundle-esbuild.js)), e.g. reconfigure the browser target of esbuild or define environment variables for JavaScript bundles. Full documentation at [esbuild website](https://esbuild.github.io/api/#target).
 
 ```js
 export default {
@@ -125,6 +131,26 @@ export default {
   }),
 };
 ```
+
+
+<a id="bun-options"></a>
+
+### BUN_SERVER_OPTIONS & BUN_BROWSER_OPTIONS
+
+When Jeasx runs on [Bun](/quickstart) (e.g. `bun --bun run build`), it bundles with Bun's native bundler instead of esbuild ([Jeasx config at GitHub](https://github.com/jeasx/jeasx/blob/main/bundle-bun.js)). In this case, `BUN_SERVER_OPTIONS` and `BUN_BROWSER_OPTIONS` are used instead of the esbuild options. For type hints, install `@types/bun` as a dev dependency.
+
+Bun's options are similar to esbuild's, but not identical (e.g. `entrypoints` instead of `entryPoints`, `target` instead of `platform`, `naming` instead of `assetNames`), so existing esbuild options can usually be ported with small changes. See the [Bun bundler docs](https://bun.com/docs/bundler) for all options.
+
+```js
+export default {
+  /** @type {() => import("bun").BuildConfig} */
+  BUN_BROWSER_OPTIONS: () => ({
+    define: { "process.env.JOKES_API": `"https://expo.jeasx.dev/jokes/api/programming"` },
+  }),
+};
+```
+
+If your project should support both bundlers, configure both sets of options.
 
 ### FASTIFY_SERVER
 

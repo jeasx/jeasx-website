@@ -135,7 +135,7 @@ npx -y browser-sync start -w -f "dist/**/index.css" -p localhost:3000
 
 ## How to use a debugger with Jeasx?
 
-To enable sourcemaps for debugging your code, configure `ESBUILD_SERVER_OPTIONS` or `ESBUILD_BROWSER_OPTIONS` in your `jeasx.config.js` file based on your specific needs. While `inline` is recommended as the configuration value for simplicity, the optimal choice may depend on your setup and tooling. Please study the [esbuild documentation](https://esbuild.github.io/api/#sourcemap) for the different configuration options.
+To enable sourcemaps for debugging your code, configure `ESBUILD_SERVER_OPTIONS` or `ESBUILD_BROWSER_OPTIONS` (or `BUN_SERVER_OPTIONS`/`BUN_BROWSER_OPTIONS` on Bun) in your `jeasx.config.js` file based on your specific needs. While `inline` is recommended as the configuration value for simplicity, the optimal choice may depend on your setup and tooling. Please study the [esbuild documentation](https://esbuild.github.io/api/#sourcemap) for the different configuration options.
 
 ```js
 export default {

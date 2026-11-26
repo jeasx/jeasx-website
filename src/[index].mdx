@@ -1,5 +1,6 @@
 import { html } from "jsx-async-runtime";
 import Feature from "./components/Feature";
+import FeatureConnector from "./components/FeatureConnector";
 import Features from "./components/Features";
 import HeroStage from "./components/HeroStage";
 import Highlight from "./components/Highlight";
@@ -8,11 +9,12 @@ import Lead from "./components/Lead";
 import Next from "./components/Next";
 import IconBundle from "./icons/IconBundle.svg";
 import IconJsx from "./icons/IconJsx.svg";
+import IconRuntime from "./icons/IconRuntime.svg";
 import IconSpeed from "./icons/IconSpeed.svg";
 
 <Layout
   title="Homepage"
-  description="Jeasx is a lightweight framework for server-rendered web apps with async JSX, built on Fastify and esbuild. Full control over HTML, CSS and JavaScript."
+  description="Jeasx is a lightweight framework for server-rendered web apps with async JSX, built on Fastify and esbuild or Bun. Full control over HTML, CSS and JavaScript."
   stage={<HeroStage />}
   headline="Welcome to Jeasx"
   next={<Next label="How to get started?" link="/quickstart" />}
@@ -23,15 +25,15 @@ By eliminating unnecessary complexity and providing precise control over HTML, C
 
 ## Breaking News
 
-<Highlight title="2026-11-20 - Jeasx 3.0.2 released">
-  🚀 Smoother streaming, graceful shutdowns. [Learn more...](/news)
+<Highlight title="2026-11-26 - Jeasx 3.1.0 released">
+  🚀 First-class Bun support. [Learn more...](/news)
 </Highlight>
 
 ## Built on top of a proven tech stack
 
 Jeasx is a sleek and modern framework that leverages tried and tested web technologies to deliver powerful and efficient web solutions.
 
-<Features>
+<Features columns="2">
 
 <Feature
   headline="jsx-async-runtime"
@@ -42,6 +44,8 @@ Jeasx is a sleek and modern framework that leverages tried and tested web techno
   asynchronous JSX runtime, the development process becomes even more straightforward.
 </Feature>
 
+<FeatureConnector>and</FeatureConnector>
+
 <Feature headline="fastify" link="https://fastify.dev" icon={html(IconSpeed)}>
   Fastify is a high-performance web framework that excels at delivering an exceptional developer
   experience with minimal overhead. Fastify stands out as one of the fastest web frameworks
@@ -51,6 +55,13 @@ Jeasx is a sleek and modern framework that leverages tried and tested web techno
 <Feature headline="esbuild" link="https://esbuild.github.io" icon={html(IconBundle)}>
   esbuild is a bundler for JavaScript. It is written in Go, which enables it to achieve remarkable
   performance gains. esbuild supports JSX, TypeScript, tree-shaking and more.
+</Feature>
+
+<FeatureConnector>or</FeatureConnector>
+
+<Feature headline="Bun" link="https://bun.com" icon={html(IconRuntime)}>
+  Bun is a fast all-in-one JavaScript runtime. When Jeasx runs on Bun, it uses Bun's native bundler
+  instead of esbuild, so Bun can build and run your project without a separate bundler.
 </Feature>
 
 </Features>

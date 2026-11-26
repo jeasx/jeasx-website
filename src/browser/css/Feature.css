@@ -112,3 +112,35 @@
   font-size: 0.875rem;
   line-height: 1.5rem;
 }
+
+/* Small pill ("and", "or") between two feature cards */
+.features:has(.feature-connector) {
+  @media (width >= 64rem) {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+}
+
+.feature-connector {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-block: -0.75rem;
+
+  @media (width >= 64rem) {
+    margin-block: 0;
+    margin-inline: -0.75rem;
+  }
+
+  span {
+    border: 1px solid var(--color-border);
+    border-radius: 9999px;
+    background: var(--color-surface);
+    padding: 0.125rem 0.75rem;
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+}

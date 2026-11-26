@@ -78,6 +78,12 @@ export default {
   /** @type {() => import("esbuild").BuildOptions} */
   ESBUILD_BROWSER_OPTIONS: () => ({}),
 
+  /** @type {() => import("bun").BuildConfig} */
+  BUN_SERVER_OPTIONS: () => ({}),
+
+  /** @type {() => import("bun").BuildConfig} */
+  BUN_BROWSER_OPTIONS: () => ({}),
+
   /** @type {(fastify: import("fastify").FastifyInstance) => import("fastify").FastifyInstance | Promise<import("fastify").FastifyInstance>} */
   FASTIFY_SERVER: (fastify) => fastify,
 

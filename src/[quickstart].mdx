@@ -34,6 +34,8 @@ npm start
 
 Jeasx doesn't set `NODE_ENV=production` for you, so set it yourself for both the build and the server (see [environment variables](/configuration#environment-variables)).
 
+The build writes a manifest of all routes and files to `dist/.jeasx.manifest.js`. Since its name starts with a dot, make sure your deployment doesn't skip dotfiles (e.g. copy/rsync globs, upload tools or `.dockerignore` patterns), otherwise the production server won't start.
+
 You can create a new project with a specific name by providing an additional argument:
 
 ```bash
@@ -54,9 +56,26 @@ You can visit a deployed version of the quickstart template at [https://quicksta
 <Highlight title="Which JavaScript runtime should I use?">
 Jeasx is developed and tested extensively with the **latest LTS** version of [Node.js](https://nodejs.org/). Older versions are not supported, though they may work. Some examples in this documentation need Node.js 22 or newer (e.g. `Array.fromAsync`).
 
-**Alternate JavaScript runtimes**
+**Bun**
 
-Jeasx is tested occasionally against [Bun](https://bun.sh) (`bun -b run [build|dev|start]`). Currently, no issues have been identified, and all Jeasx examples run as expected. Please note that support for alternative JavaScript runtimes is not guaranteed. If you encounter any issues, feel free to [report them](https://github.com/jeasx/jeasx/issues).
+Since Jeasx 3.1, [Bun](https://bun.com) is supported as a first-class runtime. When Jeasx runs on Bun, it bundles with Bun's native bundler (`Bun.build`) instead of esbuild, so Bun can both build and run your project without a separate bundler.
+
+The `jeasx` command runs on Node by default. To run it on Bun, pass the `--bun` flag (or its shortcut `-b`):
+
+```bash
+bun --bun run dev
+bun --bun run build
+bun --bun run start
+```
+
+To use Bun without the flag (e.g. `bun run dev`), add a `bunfig.toml` to your project:
+
+```toml
+[run]
+bun = true
+```
+
+Bun and esbuild produce the same `dist` layout, so you can mix and match: build with Bun and run on Node, or build with esbuild and run on Bun. `jeasx dev` and `jeasx build` print which bundler and version they use. To customize Bun's bundler, see [`BUN_SERVER_OPTIONS` and `BUN_BROWSER_OPTIONS`](/configuration#bun-options).
 
 </Highlight>
 
