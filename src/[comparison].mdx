@@ -23,7 +23,7 @@ import Next from "./components/Next";
   }
 >
 <Lead>
-There are many great tools for building websites with JavaScript. Jeasx deliberately does less than most of them: it renders JSX on the server, bundles your browser assets with esbuild and gets out of your way. This page shows where Jeasx differs from popular alternatives, so you can pick the right tool for your project.
+There are many great tools for building websites with JavaScript. Jeasx deliberately does less than most of them: it renders JSX on the server, bundles your code with esbuild or Bun and gets out of your way. This page shows where Jeasx differs from popular alternatives, so you can pick the right tool for your project.
 </Lead>
 
 <a id="overview"></a>
@@ -74,14 +74,14 @@ There are many great tools for building websites with JavaScript. Jeasx delibera
       </tr>
       <tr>
         <td>Runtime</td>
-        <td>Node.js (Fastify)</td>
+        <td>Node.js or Bun (Fastify)</td>
         <td>Node.js & adapters</td>
         <td>Node.js & Vercel-oriented</td>
         <td>Deno</td>
       </tr>
       <tr>
         <td>Build tool</td>
-        <td>esbuild</td>
+        <td>esbuild or Bun</td>
         <td>Vite</td>
         <td>Turbopack</td>
         <td>Vite</td>
@@ -123,7 +123,7 @@ There are many great tools for building websites with JavaScript. Jeasx delibera
 
 ## Jeasx vs. Fresh
 
-[Fresh](https://fresh.deno.dev) renders Preact on the server and hydrates islands in the browser. It is conceptually close to Jeasx, but relies on Deno, which may not fit your corporate policies or hosting environment. Jeasx runs on plain Node.js and the npm ecosystem.
+[Fresh](https://fresh.deno.dev) renders Preact on the server and hydrates islands in the browser. It is conceptually close to Jeasx, but relies on Deno, which may not fit your corporate policies or hosting environment. Jeasx runs on plain Node.js or Bun and uses the npm ecosystem.
 
 <a id="templates"></a>
 
@@ -148,7 +148,7 @@ Jeasx is a good fit if you want to:
 
 - render dynamic content on the server, e.g. from a database or headless CMS,
 - use JSX without React, hydration or a client-side runtime,
-- stay on Node.js with a small, stable set of dependencies,
+- stay on Node.js or Bun with a small, stable set of dependencies,
 - keep full control over your architecture instead of following framework conventions.
 
 Consider another framework if you need a purely static site with many built-in integrations (Astro), a highly interactive app-like user interface (Next.js), or prefer the Deno ecosystem (Fresh).
