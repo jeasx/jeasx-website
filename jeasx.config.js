@@ -3,11 +3,10 @@ const NODE_ENV_IS_DEVELOPMENT = process.env.NODE_ENV === "development";
 export default {
   /** @type {() => Promise<import("esbuild").BuildOptions>} */
   ESBUILD_SERVER_OPTIONS: async () => {
-    const [{ default: mdxPlugin }, { default: rehypePrismPlus }] =
-      await Promise.all([
-        import("@mdx-js/esbuild"),
-        import("rehype-prism-plus"),
-      ]);
+    const [{ default: mdxPlugin }, { default: rehypePrismPlus }] = await Promise.all([
+      import("@mdx-js/esbuild"),
+      import("rehype-prism-plus"),
+    ]);
     return {
       define: { "process.env.BUILD_ID": `"${Date.now().toString(36)}"` },
       loader: { ".svg": "text" },
@@ -26,7 +25,6 @@ export default {
   /** @type {() => import("esbuild").BuildOptions} */
   ESBUILD_BROWSER_OPTIONS: () => ({
     loader: { ".woff2": "file" },
-    target: ["chrome130", "edge130", "firefox130", "safari18"],
   }),
 
   /** @type {() => import("fastify").FastifyServerOptions} */

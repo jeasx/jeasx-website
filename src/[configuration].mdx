@@ -111,13 +111,12 @@ If you want to use MDX (with or without plugins), see [MDX](/jsx#mdx) for a comp
 
 ### ESBUILD_BROWSER_OPTIONS
 
-Useful to configure build options for the browser bundle ([Jeasx config at GitHub](https://github.com/jeasx/jeasx/blob/main/bundle-esbuild.js)), e.g. reconfigure the browser target of esbuild or define environment variables for JavaScript bundles. Full documentation at [esbuild website](https://esbuild.github.io/api/#target).
+Useful to configure build options for the browser bundle ([Jeasx config at GitHub](https://github.com/jeasx/jeasx/blob/main/bundle-esbuild.js)), e.g. define environment variables for JavaScript bundles. Full documentation at [esbuild website](https://esbuild.github.io/api/#target).
 
 ```js
 export default {
   /** @type {() => import("esbuild").BuildOptions} */
   ESBUILD_BROWSER_OPTIONS: () => ({
-    target: ["chrome130", "edge130", "firefox130", "safari18"],
     define: { "process.env.JOKES_API": `"https://expo.jeasx.dev/jokes/api/programming"` },
   }),
 };
