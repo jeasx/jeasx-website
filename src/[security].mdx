@@ -98,7 +98,7 @@ Files like `public/.env` or `public/.git/config` aren't served unless you explic
 - **Fastify:** Jeasx is built on top of [Fastify](https://fastify.dev), a mature and battle-tested web server with strict request validation. Security updates of Fastify are released promptly as Jeasx patch releases.
 - **Dev server is local:** `jeasx dev` only listens on `localhost`, so your development server isn't reachable from the network unless you set `HOST`.
 - **Clean builds:** `dist` is deleted before every build, so outputs of deleted routes can't be served anymore.
-- **No env vars in the browser:** environment variables are never exposed to browser bundles automatically. You decide explicitly via `define` in `ESBUILD_BROWSER_OPTIONS` which values the browser gets.
+- **No env vars in the browser:** environment variables are never exposed to browser bundles automatically. You decide explicitly via `define` in `ESBUILD_BROWSER_OPTIONS` (or `BUN_BROWSER_OPTIONS`) which values the browser gets.
 - **Graceful shutdown:** the server closes cleanly on `SIGINT` and `SIGTERM`, which avoids broken responses when containers are stopped.
 
 <a id="watch-out"></a>

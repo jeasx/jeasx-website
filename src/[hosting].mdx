@@ -30,6 +30,7 @@ Jeasx supports various hosting modes tailored to different needs and preferences
 Wherever you host your application, the same basics apply:
 
 - **Build first:** set `NODE_ENV=production`, run `npm run build` and start the server with `npm start`. Set it for the build, too, as the build reads `jeasx.config.js` and your `.env.production` file. Only routes and files that exist at build time are served.
+- **Ship the manifest:** the build writes `dist/.jeasx.manifest.js`. As its name starts with a dot, make sure your deployment doesn't skip dotfiles (e.g. copy/rsync globs, upload tools or `.dockerignore` patterns), otherwise the production server won't start.
 - **HOST & PORT:** `jeasx start` listens on all interfaces (`::`) and port `3000` by default. Set `PORT` if your platform expects another port (see [configuration](/configuration#host-port)).
 - **Health check:** let your platform or load balancer check a cheap route, e.g. a `src/[health].json` file containing `{ "status": "ok" }`, which is served at `/health`.
 - **Graceful shutdown:** Jeasx closes the server cleanly on `SIGINT` and `SIGTERM`, so running requests can finish when a container is stopped or replaced.
@@ -40,7 +41,7 @@ Wherever you host your application, the same basics apply:
 
 ## Hosting on a dedicated / virtual private server (VPS)
 
-Typically, a Jeasx application requires less than 50 MB of RAM and a single (v)CPU. Therefore the smallest server should get you started. Install Node.js, then build and start your application as described [above](#checklist).
+Typically, a Jeasx application requires less than 50 MB of RAM and a single (v)CPU. Therefore the smallest server should get you started. Install Node.js (or [Bun](/quickstart)), then build and start your application as described [above](#checklist).
 
 In order to minimize the CPU footprint of a Jeasx application, it is highly recommended that TLS termination is offloaded to a reverse proxy, such as [Caddy](https://caddyserver.com).
 
