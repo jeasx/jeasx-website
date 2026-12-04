@@ -44,7 +44,8 @@ An existing environment variable will not be overwritten by subsequent environme
 
 <Highlight title="Environment variables for client code" icon={html(IconAttention)}>
   For security reasons, environment variables are not accessible in frontend JavaScript by default.
-  To expose specific variables, use [`ESBUILD_BROWSER_OPTIONS`](#esbuild-browser-options) (or [`BUN_BROWSER_OPTIONS`](#bun-options) on Bun).
+  To expose specific variables, use [`ESBUILD_BROWSER_OPTIONS`](#esbuild-browser-options) (or
+  [`BUN_BROWSER_OPTIONS`](#bun-options) on Bun).
 </Highlight>
 
 <a id="host-port"></a>
@@ -117,7 +118,9 @@ Useful to configure build options for the browser bundle ([Jeasx config at GitHu
 export default {
   /** @type {() => import("esbuild").BuildOptions} */
   ESBUILD_BROWSER_OPTIONS: () => ({
-    define: { "process.env.JOKES_API": `"https://expo.jeasx.dev/jokes/api/programming"` },
+    define: {
+      "process.env.JOKES_API": `"https://expo.jeasx.dev/jokes/api/programming"`,
+    },
   }),
 };
 ```
@@ -152,7 +155,9 @@ export default {
 
   /** @type {() => import("bun").BuildConfig} */
   BUN_BROWSER_OPTIONS: () => ({
-    define: { "process.env.JOKES_API": `"https://expo.jeasx.dev/jokes/api/programming"` },
+    define: {
+      "process.env.JOKES_API": `"https://expo.jeasx.dev/jokes/api/programming"`,
+    },
   }),
 };
 ```
@@ -183,7 +188,9 @@ export default {
   /** @type {() => import("fastify").FastifyServerOptions} */
   FASTIFY_SERVER_OPTIONS: () => ({
     // Keep the dev console quiet, log all requests in production.
-    logger: { level: process.env.NODE_ENV === "development" ? "error" : "info" },
+    logger: {
+      level: process.env.NODE_ENV === "development" ? "error" : "info",
+    },
     bodyLimit: 2 * 1024 * 1024,
   }),
 };

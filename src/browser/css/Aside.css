@@ -88,9 +88,15 @@
   }
 }
 
-.semver-patch { --semver-color: var(--color-teal-200); }
-.semver-minor { --semver-color: var(--color-sky-400); }
-.semver-major { --semver-color: var(--color-pink-400); }
+.semver-patch {
+  --semver-color: var(--color-teal-200);
+}
+.semver-minor {
+  --semver-color: var(--color-sky-400);
+}
+.semver-major {
+  --semver-color: var(--color-pink-400);
+}
 
 .semver-tag {
   flex: none;

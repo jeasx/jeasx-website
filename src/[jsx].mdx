@@ -5,7 +5,7 @@ import Layout from "./components/Layout";
 import Lead from "./components/Lead";
 import Next from "./components/Next";
 
-{/** @typedef {import("./types").RouteProps} Props */}
+{/* * @typedef {import("./types").RouteProps} Props */}
 
 <Layout
   title="JSX & MDX"
@@ -186,7 +186,11 @@ To get type hints for your context in your editor, describe it in `src/types.d.t
  * @this {import("./types").ThisContext}
  */
 export default function Nav() {
-  return <a href="/" aria-current={this.request.path === "/" ? "page" : undefined}>Home</a>;
+  return (
+    <a href="/" aria-current={this.request.path === "/" ? "page" : undefined}>
+      Home
+    </a>
+  );
 }
 ```
 
@@ -204,18 +208,33 @@ You can put anything into the context. A few names have a special meaning for Je
     </tr>
   </thead>
   <tbody>
-  <tr>
-    <td><code>this.jsxToString</code></td>
-    <td>Custom render function to transform JSX nodes (see <a href="#transforming">transforming JSX</a>)</td>
-  </tr>
-  <tr>
-    <td><code>this.responseHandler</code></td>
-    <td>Receives the final payload of the route and returns the payload to send, e.g. to post-process HTML (see <a href="/faq#response-handler">FAQ</a>)</td>
-  </tr>
-  <tr>
-    <td><code>this.request</code> / <code>this.reply</code></td>
-    <td>Not set by Jeasx, but a common convention: put them into the context in your root guard to use them in every component</td>
-  </tr>
+    <tr>
+      <td>
+        <code>this.jsxToString</code>
+      </td>
+      <td>
+        Custom render function to transform JSX nodes (see{" "}
+        <a href="#transforming">transforming JSX</a>)
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>this.responseHandler</code>
+      </td>
+      <td>
+        Receives the final payload of the route and returns the payload to send, e.g. to
+        post-process HTML (see <a href="/faq#response-handler">FAQ</a>)
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>this.request</code> / <code>this.reply</code>
+      </td>
+      <td>
+        Not set by Jeasx, but a common convention: put them into the context in your root guard to
+        use them in every component
+      </td>
+    </tr>
   </tbody>
 </table>
 

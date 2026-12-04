@@ -126,26 +126,34 @@ The return value of a route becomes the response:
     </tr>
   </thead>
   <tbody>
-  <tr>
-    <td>JSX</td>
-    <td>Rendered and streamed as HTML</td>
-  </tr>
-  <tr>
-    <td>String, Buffer or stream</td>
-    <td>Sent as is, as <code>text/html</code> unless you set another content type</td>
-  </tr>
-  <tr>
-    <td>Plain object or array</td>
-    <td>Serialized as JSON by Fastify</td>
-  </tr>
-  <tr>
-    <td>A <code>Response</code> (e.g. from <code>fetch</code>)</td>
-    <td>Sent with its status, headers and body</td>
-  </tr>
-  <tr>
-    <td>Nothing (<code>undefined</code>)</td>
-    <td>The next matching route is tried, e.g. a <code>[...path]</code> or <code>[404]</code> route</td>
-  </tr>
+    <tr>
+      <td>JSX</td>
+      <td>Rendered and streamed as HTML</td>
+    </tr>
+    <tr>
+      <td>String, Buffer or stream</td>
+      <td>
+        Sent as is, as <code>text/html</code> unless you set another content type
+      </td>
+    </tr>
+    <tr>
+      <td>Plain object or array</td>
+      <td>Serialized as JSON by Fastify</td>
+    </tr>
+    <tr>
+      <td>
+        A <code>Response</code> (e.g. from <code>fetch</code>)
+      </td>
+      <td>Sent with its status, headers and body</td>
+    </tr>
+    <tr>
+      <td>
+        Nothing (<code>undefined</code>)
+      </td>
+      <td>
+        The next matching route is tried, e.g. a <code>[...path]</code> or <code>[404]</code> route
+      </td>
+    </tr>
   </tbody>
 </table>
 
