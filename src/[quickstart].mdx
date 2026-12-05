@@ -77,6 +77,22 @@ bun = true
 
 Bun and esbuild produce the same `dist` layout, so you can mix and match: build with Bun and run on Node, or build with esbuild and run on Bun. `jeasx dev` and `jeasx build` print which bundler and version they use. To customize Bun's bundler, see [`BUN_SERVER_OPTIONS` and `BUN_BROWSER_OPTIONS`](/configuration#bun-options).
 
+Bun takes the JSX import source from the `jsxImportSource` of your `tsconfig.json`, just like esbuild. In rare setups (e.g. when using `unplugin-vue` or using path aliases), a Bun bug causes the wrong JSX import source to be used. **Bun 1.4.6 fixes it.** If you're affected on an older Bun version, set the import source in your `jeasx.config.js`:
+
+```js
+export default {
+  /** @type {() => import("bun").BuildConfig} */
+  BUN_SERVER_OPTIONS: () => ({
+    jsx: { importSource: "jsx-async-runtime" },
+  }),
+
+  /** @type {() => import("bun").BuildConfig} */
+  BUN_BROWSER_OPTIONS: () => ({
+    jsx: { importSource: "jsx-async-runtime" },
+  }),
+};
+```
+
 To see Jeasx on Bun in action, visit [https://bun.jeasx.dev](https://bun.jeasx.dev), a deployment of the [Expo](https://expo.jeasx.dev) running on Bun.
 
 </Highlight>
