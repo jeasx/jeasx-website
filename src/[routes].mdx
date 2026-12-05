@@ -269,7 +269,7 @@ The vanilla Fastify request object exposes the current URL (e.g. `/path/to/route
 
 Jeasx adds two additional attributes to the Fastify request object to improve the developer experience:
 
-- `request.path` gives you the URL-decoded path without any query parameters (e.g. `/path/to/route`). Backslashes become slashes and repeated slashes are collapsed, so don't decode it again with `decodeURIComponent`. Use `request.url` if you need the raw path.
+- `request.path` gives you the URL-decoded path without any query parameters (e.g. `/path/to/route`). Backslashes become slashes and repeated slashes are collapsed, so don't decode it again with `decodeURIComponent`. Encoded slashes (`%2F`) become path separators as well, as route and file names can't contain a slash. Use `request.url` if you need the raw path, e.g. for an ID containing slashes.
 - `request.route` provides the path to the current endpoint handler (e.g. `/path/to/[route]`)
 
 </Highlight>
