@@ -101,13 +101,15 @@ export default {
 
 ## Step 3: Create `tsconfig.json`
 
-This tells esbuild (and your editor) how to compile JSX. Simply extend the configuration shipped with Jeasx:
+This tells esbuild or Bun (and your editor) how to compile JSX. Simply extend the configuration shipped with Jeasx:
 
 ```json
 {
-  "extends": "jeasx/tsconfig.json"
+  "extends": "./node_modules/jeasx/tsconfig.json"
 }
 ```
+
+Use the relative path to `node_modules`: Bun doesn't resolve a package name like `jeasx/tsconfig.json` in `extends` and would compile your JSX for React instead.
 
 <a id="route"></a>
 

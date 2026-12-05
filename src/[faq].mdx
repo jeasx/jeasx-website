@@ -156,9 +156,11 @@ Your `tsconfig.json` only has to extend the configuration shipped with Jeasx, wh
 
 ```json
 {
-  "extends": "jeasx/tsconfig.json"
+  "extends": "./node_modules/jeasx/tsconfig.json"
 }
 ```
+
+Use the relative path to `node_modules`: Bun doesn't resolve a package name like `jeasx/tsconfig.json` in `extends` and would compile your JSX for React instead.
 
 To get types for the request and reply props, define them once in `src/types.d.ts`. Importing `jeasx/serverless` adds the types for `request.path`, `request.route` and `reply.file`, which Jeasx adds to Fastify:
 
