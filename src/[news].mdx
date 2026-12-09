@@ -27,6 +27,34 @@ import Next from "./components/Next";
 
 <Lead>All releases with their highlights, changes and upgrade notes, newest first.</Lead>
 
+## 2026-12-09 - Jeasx 3.1.2 released
+
+### 🔄 Changes
+
+- **Test suite.** Jeasx now comes with tests for routing, JSX rendering,
+  static files, the CLI, both bundlers, `.env` loading and the servers. They
+  need no extra dependencies: run `npm test` for Node.js and `bun test` for
+  Bun.
+- **Benchmark.** `npm run bench` (or `bun bench/run.js`) measures request
+  handling for common scenarios, such as JSX pages, guards, a JSON API and
+  static files, in production mode. Store results with `--save base.json` and
+  compare a change against them with `--compare base.json`.
+- **`.env` loading no longer checks for `process.loadEnvFile`.** All
+  supported runtimes provide it, so the files are now loaded without a
+  feature check.
+
+### 🐛 Fixes
+
+- **Urls in absolute form are routed by their path.** A request like
+  `GET http://example.com/about` (which servers must accept, but browsers only
+  send to proxies) reached the routes with `request.path` set to
+  `http:/example.com/about`, so no route or static file matched, and the
+  path could point to another host if used in a redirect or `<base>` tag. The
+  scheme and host are now dropped, so the request is answered like
+  `GET /about`. Other paths which don't start with a slash, like
+  `OPTIONS *`, are rejected with status 400. `request.url` still holds the
+  url as sent.
+
 ## 2026-12-04 - Jeasx 3.1.1 released
 
 ### 🔄 Changes
