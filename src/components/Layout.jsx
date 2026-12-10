@@ -28,7 +28,7 @@ export default function Layout({
           <meta charset="utf-8" />
           <meta name="referrer" content="same-origin" />
           <meta name="description" content={description} />
-          <meta name="viewport" content="width=device-width, initial-scale=1" />
+          <meta name="viewport" content="width=device-width" />
           <meta name="theme-color" content="#ffffff" />
           <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
           <link rel="canonical" href={url}></link>
