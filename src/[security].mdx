@@ -109,7 +109,7 @@ Jeasx protects you from the most common mistakes, but it can't know what your da
 
 ### Never pass untrusted input to `html()`
 
-`html()` renders its input as is. Use it only for markup from trusted sources (e.g. your own templates or a CMS you control). If you have to render user-provided HTML (e.g. from a rich text editor), sanitize it first with a library like [DOMPurify](https://github.com/cure53/DOMPurify) or [sanitize-html](https://github.com/apostrophecms/sanitize-html).
+`html()` renders its input as is, and this also applies to streams like `html((await fetch(url)).body)`. Use it only for markup from trusted sources (e.g. your own templates, your own backend or a CMS you control). If you have to render user-provided HTML (e.g. from a rich text editor), sanitize it first with a library like [DOMPurify](https://github.com/cure53/DOMPurify) or [sanitize-html](https://github.com/apostrophecms/sanitize-html).
 
 ### Escaping doesn't validate URLs
 
@@ -131,6 +131,10 @@ Content inside `<script>` and `<style>` is escaped like any other text, which pr
 ### Overrides of `jsxToString` are your responsibility
 
 A custom `this.jsxToString` handler can return any string, which is rendered without escaping. Make sure your override only returns trusted markup or escapes values with `escapeEntities()`.
+
+### Clean untrusted text in XML
+
+In [XML mode](/jsx#xml), escaping protects the markup, but doesn't remove control characters that XML 1.0 forbids (e.g. `\x0b`). A single one in user content makes feed readers or other XML parsers reject the whole document, so strip them from untrusted text first.
 
 ### Set security headers
 

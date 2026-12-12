@@ -18,6 +18,7 @@ import Next from "./components/Next";
       { label: "JSX differences", link: "#jsx-differences" },
       { label: "Escaping", link: "#escaping" },
       { label: "Example", link: "#example" },
+      { label: "XML", link: "#xml" },
       { label: "Transforming at runtime", link: "#transforming" },
       { label: "Context", link: "#context" },
       { label: "MDX", link: "#mdx" },
@@ -74,6 +75,19 @@ This also applies to the content of `<script>` and `<style>` tags: it is escaped
 
 Never put untrusted input into inline scripts or styles. To pass data to browser code, use a `data-*` attribute instead (see [CSS & JavaScript](/browser#interactivity)).
 
+`html()` also accepts a trusted stream of markup, e.g. the body of a `fetch()` to your own backend. Its chunks are rendered without escaping as they arrive, so the fragment is [streamed](/async#streaming) to the browser instead of being loaded completely first:
+
+```jsx
+import { html } from "jsx-async-runtime";
+
+export default async function RemoteFragment({ url }) {
+  const response = await fetch(url);
+  return html(response.body);
+}
+```
+
+The stream can be a `ReadableStream` or any other async iterable of strings or bytes (bytes are decoded as UTF-8). `html(null)` renders nothing, so a response without a body (e.g. a `204`) needs no check. A stream can be read only once, so render it only once, and never wrap a stream with untrusted content: all of it is rendered as markup.
+
 If you need to escape HTML by hand, you can import the utility function from `jsx-async-runtime`:
 
 ```jsx
@@ -115,6 +129,54 @@ export default async function () {
 
 [View the result of the above code](/jsx-jokes)
 
+<a id="xml"></a>
+
+### Rendering XML
+
+Set `this.jsxXML = true` to render XML instead of HTML, e.g. for an RSS or Atom feed, a sitemap or an SVG file. Set it in the route, and everything the route returns is rendered as XML:
+
+```jsx
+// src/[feed.xml].jsx
+import { html } from "jsx-async-runtime";
+
+export default async function ({ reply }) {
+  this.jsxXML = true;
+  reply.type("application/rss+xml; charset=utf-8");
+  const posts = await loadPosts();
+
+  return (
+    <>
+      {html(`<?xml version="1.0" encoding="UTF-8"?>`)}
+      <rss version="2.0">
+        <channel>
+          <title>Blog</title>
+          <link>https://example.com/</link>
+          {posts.map((post) => (
+            <item>
+              <title>{post.title}</title>
+              <link>{post.url}</link>
+            </item>
+          ))}
+        </channel>
+      </rss>
+    </>
+  );
+}
+```
+
+In XML mode, tags are rendered differently from HTML:
+
+- There are no void tags, so `<link>https://example.com/</link>` keeps its content. In HTML, `<link>` is a void tag, so its children would be left out.
+- Tags without children are self-closed, e.g. `<link href="/feed" rel="self"/>`.
+- No newline is written after the start tag of `<pre>` and `<textarea>`.
+- `true` attributes render as `name=""`, since XML has no attributes without a value.
+
+Everything else works as in HTML: text and attributes are escaped, async components and [streaming](/async#streaming) work, and so do `this.jsxToString` overrides. Write the XML declaration, `CDATA` sections and comments with `html()`. Don't forget to set a content type with `reply.type()`, otherwise the XML is sent as `text/html`.
+
+The mode applies to the tags rendered after it was set, so a component can also switch it on for its own output. Only `true` counts, so data parsed from JSON can't switch an HTML page to XML mode.
+
+**Please note:** escaping doesn't remove control characters that XML 1.0 doesn't allow (e.g. `\x0b` in user content), and an XML parser rejects a document that contains one. Remove them from untrusted text first, e.g. `text.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g, "")`.
+
 <a id="transforming"></a>
 
 ### Transforming JSX components at runtime
@@ -136,6 +198,17 @@ export default function ({ request, reply }) {
     return jsxToString.call(this, jsxElement);
   };
 }
+```
+
+Raw markup from `html()` arrives in an override as a single element with the markup in `jsxElement.html`. It is a string, or a stream for `html(stream)`. Return `jsxElement.html` as markup only if it is a string, and pass streams on to `jsxToString.call(this, jsxElement)`, which calls your override again for each chunk:
+
+```jsx
+this.jsxToString = (jsxElement) => {
+  if (isJsxNode(jsxElement) && jsxElement.type === "html" && typeof jsxElement.html === "string") {
+    return transformMarkup(jsxElement.html);
+  }
+  return jsxToString.call(this, jsxElement);
+};
 ```
 
 **Please note:** an override renders everything below it to a string, so the affected part of the page is sent as one chunk instead of being streamed. An override set in a root guard (like above) turns off [streaming](/async#off) for the whole page, so only use overrides where you really need them. For cache busting of your own assets, a build id is simpler and keeps streaming intact (see [cache busting](/browser#cache-busting)).
@@ -215,6 +288,15 @@ You can put anything into the context. A few names have a special meaning for Je
       <td>
         Custom render function to transform JSX nodes (see{" "}
         <a href="#transforming">transforming JSX</a>)
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>this.jsxXML</code>
+      </td>
+      <td>
+        <code>true</code> renders the following tags as XML instead of HTML (see{" "}
+        <a href="#xml">rendering XML</a>)
       </td>
     </tr>
     <tr>
