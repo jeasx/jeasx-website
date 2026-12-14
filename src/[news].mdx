@@ -27,6 +27,32 @@ import Next from "./components/Next";
 
 <Lead>All releases with their highlights, changes and upgrade notes, newest first.</Lead>
 
+## 2026-12-14 - Jeasx 3.2.1 released
+
+### 🐛 Fixes
+
+- **A reply sent without returning it stops all further routes.** If a route
+  or guard called `reply.send()` without `return` while the response was
+  still pending (a stream, an async `onSend` hook or an async error
+  handler), the next routes ran as well, e.g. `[404]` or the route behind a
+  guard that denied access. A file download could come back as the 404
+  page or be cut off. `return reply.send(...)` was never affected.
+- **Bytes from another realm are handled like other bytes.** A `Uint8Array`
+  from e.g. a `node:vm` context was sent as JSON when returned by a route,
+  and rendered as a list of numbers in JSX. It is now sent as bytes and
+  rendered as UTF-8 text.
+- **The dev server no longer stalls on paths full of brackets.** A request
+  for a long path like `/[[[[...` blocked `jeasx dev` for about 100 ms, due
+  to a regular expression with quadratic runtime. Production was never
+  affected.
+- **Paths too long for the file system get the 404 page in development.**
+  They were answered with status 500 (`ENAMETOOLONG`) and the absolute path
+  of the project, instead of falling through to `[404]` like in production.
+
+### 📦 Dependency updates
+
+- `jsx-async-runtime@3.2.1`
+
 ## 2026-12-12 - Jeasx 3.2.0 released
 
 ### ✨ New in `jsx-async-runtime`
