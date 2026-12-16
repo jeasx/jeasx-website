@@ -57,11 +57,11 @@ Attributes inherited from a polluted `Object.prototype` (e.g. by a naive deep me
 
 ### No leaked source code
 
-Functions and symbols used as attribute values are skipped, so an event handler doesn't print its server-side source code into the markup. Nested elements and other non-serializable values in object attributes are dropped as well.
+Functions and symbols used as attribute values are skipped, so an event handler doesn't print its server-side source code into the markup. Values nested in object attributes are converted with `JSON.stringify`, which leaves out functions as well.
 
 ### Isolated render contexts
 
-Every request gets its own context object (`this`), so data of one request never leaks into the render of another one. Rejected promises are reported to the render instead of crashing the Node process, and unread streams are closed when rendering fails or the client disconnects.
+Every request gets its own context object (`this`), so data of one request never leaks into the render of another one. Rejected promises passed as children or props (also in arrays or as values of an object prop) are reported to the render instead of crashing the Node process, and streams being rendered are stopped when rendering fails or the client disconnects.
 
 <a id="routing"></a>
 
@@ -109,7 +109,7 @@ Jeasx protects you from the most common mistakes, but it can't know what your da
 
 ### Never pass untrusted input to `html()`
 
-`html()` renders its input as is, and this also applies to streams like `html((await fetch(url)).body)`. Use it only for markup from trusted sources (e.g. your own templates, your own backend or a CMS you control). If you have to render user-provided HTML (e.g. from a rich text editor), sanitize it first with a library like [DOMPurify](https://github.com/cure53/DOMPurify) or [sanitize-html](https://github.com/apostrophecms/sanitize-html).
+`html()` renders its input as is, e.g. `html(await (await fetch(url)).text())`. Use it only for markup from trusted sources (e.g. your own templates, your own backend or a CMS you control). If you have to render user-provided HTML (e.g. from a rich text editor), sanitize it first with a library like [DOMPurify](https://github.com/cure53/DOMPurify) or [sanitize-html](https://github.com/apostrophecms/sanitize-html).
 
 ### Escaping doesn't validate URLs
 
@@ -134,7 +134,7 @@ A custom `this.jsxToString` handler can return any string, which is rendered wit
 
 ### Clean untrusted text in XML
 
-In [XML mode](/jsx#xml), escaping protects the markup, but doesn't remove control characters that XML 1.0 forbids (e.g. `\x0b`). A single one in user content makes feed readers or other XML parsers reject the whole document, so strip them from untrusted text first.
+In [XML](/jsx#xml), escaping protects the markup, but doesn't remove control characters that XML 1.0 forbids (e.g. `\x0b`). A single one in user content makes feed readers or other XML parsers reject the whole document, so strip them from untrusted text first.
 
 ### Set security headers
 

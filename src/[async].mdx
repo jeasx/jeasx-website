@@ -120,7 +120,7 @@ async function UserCard({ user }) {
 }
 ```
 
-If you need all values at once, `Promise.all` works as usual: `const [user, orders] = await Promise.all([loadUser(id), loadOrders(id)]);`. Starting promises early is safe: if one fails before it is rendered, the error is reported where the promise is rendered or awaited.
+If you need all values at once, `Promise.all` works as usual: `const [user, orders] = await Promise.all([loadUser(id), loadOrders(id)]);`. Starting promises early is safe: if one fails before it is rendered, the error is reported where the promise is rendered or awaited. This covers promises passed as a child or prop, in arrays (e.g. `users={[loadUser(1), loadUser(2)]}`) and as values of an object prop (e.g. `data={{ user: loadUser() }}`). Promises nested deeper (e.g. `data={{ user: { profile: loadProfile() } }}`, or in a `Set` or `Map`) can crash Node when they reject before rendering gets to them, so pass them as their own prop.
 
 <a id="streaming"></a>
 
@@ -128,9 +128,9 @@ If you need all values at once, `Promise.all` works as usual: `const [user, orde
 
 You don't have to do anything to turn streaming on. Jeasx renders your JSX in order, from top to bottom, with `jsxToStream` from [jsx-async-runtime](https://github.com/jeasx/jsx-async-runtime):
 
-- Whenever rendering has to wait (for an async component, a promise or the next item of an async iterable), the markup rendered so far is sent to the browser as a chunk.
-- Large pages are sent in chunks of about 16 KB, even if nothing is async, so the complete page never has to be held in memory.
-- Rendering pauses while a slow client catches up, and stops when the client disconnects.
+- Whenever rendering has to wait (for an async component, a promise or the next item of an async iterable), the markup rendered so far is sent to the browser as a chunk. A page without async work is sent as a single chunk.
+- Rendering doesn't pause for a slow client: markup the client hasn't read yet is kept in memory, at most the whole page.
+- When the client disconnects, rendering stops once the promise, async component or async iterable item it waits for has settled.
 
 So the browser can already load your CSS and show the header while data is still loading.
 
@@ -160,7 +160,7 @@ export default function ({ request }) {
 
 ## Streaming lists
 
-Iterables (e.g. `Set` or generators), async iterables and `ReadableStream` can be used as children. They are rendered in order as items arrive. Async generators let you stream long lists item by item, e.g. rows from a paginated API or a database cursor:
+Iterables (e.g. `Set` or generators) can be used as children, but they are read in full before their first item renders, so a long generator is held in memory and an endless one never ends. Async iterables are rendered in order as items arrive, so async generators let you stream long lists item by item, e.g. rows from a paginated API or a database cursor:
 
 ```jsx
 async function* Users() {
@@ -178,7 +178,7 @@ export default function () {
 }
 ```
 
-If the client disconnects, the generator is stopped like a `for await` loop on `break`, so its `finally` block runs and can close the cursor. A `ReadableStream` (e.g. a `fetch()` body) can be rendered as a child the same way. Its text is escaped like any other string.
+If the client disconnects, the generator is stopped like a `for await` loop on `break` once its current item has arrived, so its `finally` block runs and can close the cursor. A `ReadableStream` of strings can be rendered as a child the same way. Its text is escaped like any other string. Bytes fail the render, so decode a `fetch()` body first: `response.body.pipeThrough(new TextDecoderStream())`. Pass Node.js streams as web streams (`Readable.toWeb(stream)`), as a Node.js stream that fails (e.g. a missing file) while nothing listens crashes Node.
 
 <a id="databases"></a>
 
@@ -229,7 +229,7 @@ export default function ({ request, reply }) {
 
 Your Fastify error handler only runs for errors thrown before the first chunk is sent. Once streaming has started, an error thrown by an async component cuts the page off. So load data that can fail in the route, before returning JSX, and wrap optional parts (e.g. a widget calling an unreliable API) in an [error boundary](/errors#streaming) that shows a fallback.
 
-A request that never answers keeps the page waiting forever. Give external calls a timeout:
+A request that never answers keeps the page waiting forever. This also applies when the client has already disconnected: rendering only stops once the pending call settles, so the render is kept in memory until then. Give external calls a timeout:
 
 ```js
 const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
@@ -268,7 +268,7 @@ Some features need the complete markup at once. They still work, but the affecte
 
 Routes can also return a `ReadableStream`, a Node.js stream or a `Response` (e.g. from `fetch()`), which is sent as is. A `Response` brings its own status and headers. For streams, set a content type with `reply.type()`, otherwise they're sent as `text/html`. This is useful for proxying an API, large exports or [Server-Sent Events](https://expo.jeasx.dev/sse).
 
-To embed a stream of trusted markup into a page (e.g. a fragment from your own backend), wrap it with `html()`: `<div>{html((await fetch(url)).body)}</div>` renders its chunks unescaped as they arrive (see [escaping](/jsx#escaping)).
+To embed trusted markup from a stream into a page (e.g. a fragment from your own backend), read it first and wrap it with `html()`: `<div>{html(await (await fetch(url)).text())}</div>` (see [escaping](/jsx#escaping)).
 
 <a id="proxies"></a>
 

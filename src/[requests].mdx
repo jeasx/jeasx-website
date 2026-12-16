@@ -177,7 +177,7 @@ export default async function ({ reply }) {
 }
 ```
 
-`reply.type()` sets the content type. Without it, strings and streams are sent as `text/html; charset=utf-8`. To render a feed or sitemap with JSX, switch on [XML mode](/jsx#xml) with `this.jsxXML = true`.
+`reply.type()` sets the content type. Without it, strings and streams are sent as `text/html; charset=utf-8`. JSX renders markup that is valid in HTML and XML, so you can also render a feed or sitemap with JSX (see [rendering XML](/jsx#xml)).
 
 <a id="redirects"></a>
 
