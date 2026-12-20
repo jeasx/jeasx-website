@@ -23,6 +23,28 @@ export default {
     loader: { ".woff2": "file" },
   }),
 
+  /** @type {() => Promise<import("bun").BuildConfig>} */
+  BUN_SERVER_OPTIONS: async () => {
+    return {
+      define: { "process.env.BUILD_ID": `"${Date.now().toString(36)}"` },
+      loader: { ".svg": "text" },
+      plugins: [
+        (await import("@mdx-js/esbuild")).default({
+          development: NODE_ENV_IS_DEVELOPMENT,
+          jsxImportSource: "jsx-async-runtime",
+          elementAttributeNameCase: "html",
+          stylePropertyNameCase: "css",
+          rehypePlugins: [(await import("rehype-prism-plus")).default],
+        }),
+      ],
+    };
+  },
+
+  /** @type {() => import("bun").BuildConfig} */
+  BUN_BROWSER_OPTIONS: () => ({
+    loader: { ".woff2": "file" },
+  }),
+
   /** @type {() => import("fastify").FastifyServerOptions} */
   FASTIFY_SERVER_OPTIONS: () => ({
     logger: { level: NODE_ENV_IS_DEVELOPMENT ? "error" : "info" },

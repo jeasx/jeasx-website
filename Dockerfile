@@ -1,23 +1,26 @@
-FROM node:lts-alpine
+FROM oven/bun:alpine
 
 RUN apk add --no-cache caddy mailcap wget
 
-USER node
-WORKDIR /home/node
+WORKDIR /home/bun/app
 
-COPY --chown=node:node package.json package-lock.json ./
-RUN npm ci --omit=dev && npm cache clean --force
-COPY --chown=node:node . ./
+COPY package.json ./
+RUN bun install && rm -rf ~/.bun/install/cache
+COPY . ./
 
 ENV NODE_ENV=production
-RUN node --run build
+RUN bun jeasx build
+
+HEALTHCHECK --interval=30s --timeout=5s CMD wget -qO- "http://localhost:${PORT:-3000}/health" > /dev/null || exit 1
 
 # Export static site with wget
-RUN node --run start & \
+RUN bun jeasx start & \
     while ! nc -z localhost 3000; do sleep 0.5; done && \
     wget --mirror --page-requisites --no-host-directories --directory-prefix=www http://localhost:3000 http://localhost:3000/404 && \ 
     cp -a public/* www && \
-    npx pagefind --site www --glob "**/*"
+    bunx pagefind --site www --glob "**/*"
+
+USER bun
 
 # Run Caddy server
 COPY Caddyfile .

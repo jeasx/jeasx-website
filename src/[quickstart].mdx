@@ -59,7 +59,9 @@ Jeasx is developed and tested extensively with the **latest LTS** version of [No
 <a id="bun"></a>
 **Bun**
 
-Since Jeasx 3.1, [Bun](https://bun.com) is supported as a first-class runtime. When Jeasx runs on Bun, it bundles with Bun's native bundler (`Bun.build`) instead of esbuild, so Bun can both build and run your project without a separate bundler.
+[Bun](https://bun.com) is supported as a first-class runtime. When Jeasx runs on Bun, it bundles with Bun's native bundler (`Bun.build`) instead of esbuild, so Bun can both build and run your project without a separate bundler.
+
+To start a new project with Bun already configured, run `bun create jeasx@latest`. It includes a `bunfig.toml`, so `bun run dev` works without the `--bun` flag described below.
 
 The `jeasx` command runs on Node by default. To run it on Bun, pass the `--bun` flag (or its shortcut `-b`):
 
@@ -69,30 +71,18 @@ bun --bun run build
 bun --bun run start
 ```
 
-To use Bun without the flag (e.g. `bun run dev`), add a `bunfig.toml` to your project:
+To run Bun without the flag (e.g. `bun run dev`) and leave loading `.env` files to [Jeasx](/configuration#environment-variables), add a `bunfig.toml` to your project:
 
 ```toml
+# Disable Bun's automatic loading of .env files.
+env = false
+
 [run]
+# Run scripts with Bun.
 bun = true
 ```
 
 Bun and esbuild produce the same `dist` layout, so you can mix and match: build with Bun and run on Node, or build with esbuild and run on Bun. `jeasx dev` and `jeasx build` print which bundler and version they use. To customize Bun's bundler, see [`BUN_SERVER_OPTIONS` and `BUN_BROWSER_OPTIONS`](/configuration#bun-options).
-
-Bun takes the JSX import source from the `jsxImportSource` of your `tsconfig.json`, just like esbuild. In rare setups (e.g. when using `unplugin-vue` or using path aliases), a Bun bug causes the wrong JSX import source to be used. **Upcoming Bun releases will fix this issue.** If you're affected by this bug, set the import source in your `jeasx.config.js`:
-
-```js
-export default {
-  /** @type {() => import("bun").BuildConfig} */
-  BUN_SERVER_OPTIONS: () => ({
-    jsx: { importSource: "jsx-async-runtime" },
-  }),
-
-  /** @type {() => import("bun").BuildConfig} */
-  BUN_BROWSER_OPTIONS: () => ({
-    jsx: { importSource: "jsx-async-runtime" },
-  }),
-};
-```
 
 To see Jeasx on Bun in action, visit [https://bun.jeasx.dev](https://bun.jeasx.dev), a deployment of the [Expo](https://expo.jeasx.dev) running on Bun.
 
