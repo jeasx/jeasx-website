@@ -59,7 +59,7 @@ Jeasx is developed and tested extensively with the **latest LTS** version of [No
 <a id="bun"></a>
 **Bun**
 
-[Bun](https://bun.com) is supported as a first-class runtime. When Jeasx runs on Bun, it bundles with Bun's native bundler (`Bun.build`) instead of esbuild, so Bun can both build and run your project without a separate bundler.
+[Bun](https://bun.com) is supported as a first-class runtime. When Jeasx runs on Bun, it bundles with Bun's native bundler (`Bun.build`) instead of esbuild by default, so Bun can both build and run your project without a separate bundler.
 
 To start a new project with Bun already configured, run `bun create jeasx@latest`. It includes a `bunfig.toml`, so `bun run dev` works without the `--bun` flag described below.
 
@@ -82,7 +82,34 @@ env = false
 bun = true
 ```
 
-Bun and esbuild produce the same `dist` layout, so you can mix and match: build with Bun and run on Node, or build with esbuild and run on Bun. `jeasx dev` and `jeasx build` print which bundler and version they use. To customize Bun's bundler, see [`BUN_SERVER_OPTIONS` and `BUN_BROWSER_OPTIONS`](/configuration#bun-options).
+<a id="bundler"></a>
+**Combining bundler and runtime**
+
+You can use either bundler with either runtime, as both create the same `dist` layout. Set [`JEASX_BUNDLER`](/configuration#jeasx-bundler) to `bun` or `esbuild` to choose the bundler for `jeasx dev` and `jeasx build`:
+
+```bash
+# Bundler: Bun, runtime: Bun
+bun --bun run dev
+bun --bun run build
+bun --bun run start
+
+# Bundler: Bun, runtime: Node.js
+JEASX_BUNDLER=bun npm run dev
+JEASX_BUNDLER=bun npm run build
+npm start
+
+# Bundler: esbuild, runtime: Node.js
+npm run dev
+npm run build
+npm start
+
+# Bundler: esbuild, runtime: Bun
+JEASX_BUNDLER=esbuild bun --bun run dev
+JEASX_BUNDLER=esbuild bun --bun run build
+bun --bun run start
+```
+
+Bundling with Bun on Node.js requires Bun, either in your project (`npm install bun`) or installed globally. `jeasx dev` and `jeasx build` print which bundler and version they use. To customize Bun's bundler, see [`BUN_SERVER_OPTIONS` and `BUN_BROWSER_OPTIONS`](/configuration#bun-options).
 
 To see Jeasx on Bun in action, visit [https://bun.jeasx.dev](https://bun.jeasx.dev), a deployment of the [Expo](https://expo.jeasx.dev) running on Bun.
 

@@ -16,6 +16,7 @@ import IconAttention from "./icons/IconAttention.svg";
     <Aside links={[
       { label: "Environment variables", link: "#environment-variables" },
       { label: "HOST & PORT", link: "#host-port" },
+      { label: "JEASX_BUNDLER", link: "#jeasx-bundler" },
       { label: "jeasx.config.js", link: "#jeasx-config" },
       { label: "Fastify plugins", link: "#fastify-plugins" },
       { label: "Form submissions", link: "#form-submissions" },
@@ -45,7 +46,7 @@ An existing environment variable will not be overwritten by subsequent environme
 <Highlight title="Environment variables for client code" icon={html(IconAttention)}>
   For security reasons, environment variables are not accessible in frontend JavaScript by default.
   To expose specific variables, use [`ESBUILD_BROWSER_OPTIONS`](#esbuild-browser-options) (or
-  [`BUN_BROWSER_OPTIONS`](#bun-options) on Bun).
+  [`BUN_BROWSER_OPTIONS`](#bun-options) if you bundle with Bun).
 </Highlight>
 
 <a id="host-port"></a>
@@ -59,6 +60,20 @@ The hostname or IP address that the server should listen on. `jeasx start` defau
 ### PORT
 
 The port number that the server should listen on. Defaults to `3000`.
+
+<a id="jeasx-bundler"></a>
+
+### JEASX_BUNDLER
+
+The bundler that `jeasx dev` and `jeasx build` should use: `bun` or `esbuild`. By default, Jeasx uses Bun's native bundler when running on Bun and esbuild when running on Node.js. Set the variable to choose the bundler regardless of the runtime:
+
+```bash
+JEASX_BUNDLER=bun npm run build
+```
+
+Using `JEASX_BUNDLER=bun` on Node.js requires Bun, either in your project (`npm install bun`) or installed globally. See [combining bundler and runtime](/quickstart#bundler) for all combinations.
+
+**Please note:** set `JEASX_BUNDLER` in the shell or in a `package.json` script. It has no effect in `.env` files, because they are loaded after the bundler is chosen.
 
 <a id="jeasx-config"></a>
 
@@ -77,14 +92,14 @@ esbuild jeasx.config.jsx --bundle --packages=external --outfile=jeasx.config.js 
 ```js
 // Every option may also be an async function returning a Promise.
 export default {
-  // esbuild options are used when running on Node.js
+  // Used when bundling with esbuild (default on Node.js)
   /** @type {() => import("esbuild").BuildOptions} */
   ESBUILD_SERVER_OPTIONS: () => ({}),
 
   /** @type {() => import("esbuild").BuildOptions} */
   ESBUILD_BROWSER_OPTIONS: () => ({}),
 
-  // Bun options are used instead when running on Bun
+  // Used when bundling with Bun (default on Bun)
   /** @type {() => import("bun").BuildConfig} */
   BUN_SERVER_OPTIONS: () => ({}),
 
@@ -140,7 +155,7 @@ export default {
 
 ### BUN_SERVER_OPTIONS & BUN_BROWSER_OPTIONS
 
-When Jeasx runs on [Bun](/quickstart) (e.g. `bun --bun run build`), it bundles with Bun's native bundler instead of esbuild ([Jeasx config at GitHub](https://github.com/jeasx/jeasx/blob/main/bundle-bun.js)). In this case, `BUN_SERVER_OPTIONS` and `BUN_BROWSER_OPTIONS` are used instead of the esbuild options. For type hints, install `@types/bun` as a dev dependency.
+When Jeasx bundles with Bun's native bundler ([Jeasx config at GitHub](https://github.com/jeasx/jeasx/blob/main/bundle-bun.js)), `BUN_SERVER_OPTIONS` and `BUN_BROWSER_OPTIONS` are used instead of the esbuild options. This is the default when running on [Bun](/quickstart#bun). On Node.js, set [`JEASX_BUNDLER=bun`](#jeasx-bundler). For type hints, install `@types/bun` as a dev dependency.
 
 Bun's options are similar to esbuild's, but not identical (e.g. `entrypoints` instead of `entryPoints`, `target` instead of `platform`, `naming` instead of `assetNames`), so existing esbuild options can usually be ported with small changes. See the [Bun bundler docs](https://bun.com/docs/bundler) for all options.
 

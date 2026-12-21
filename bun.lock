@@ -6,7 +6,7 @@
       "name": "jeasx-website",
       "dependencies": {
         "@mdx-js/esbuild": "3.1.1",
-        "jeasx": "3.4.0",
+        "jeasx": "3.4.1",
         "pagefind": "1.6.0",
         "prismjs": "1.30.0",
         "rehype-prism-plus": "2.0.2",
@@ -246,7 +246,7 @@
 
     "is-plain-obj": ["is-plain-obj@4.1.0", "", {}, "sha512-+Pgi+vMuUNkJyExiMBt5IlFoMyKnr5zhJ4Uspz58WOhBF5QoIZkFyNHIbBAtHwzVAgk5RtndVNsDRN61/mmDqg=="],
 
-    "jeasx": ["jeasx@3.4.0", "", { "dependencies": { "@fastify/send": "4.2.1", "@types/node": "26.6.12", "esbuild": "0.28.2", "fastify": "5.12.10", "jsx-async-runtime": "4.0.0" }, "bin": { "jeasx": "cli.js" } }, "sha512-miGjjHZRTRbVh9CQH40ojqBUdxeyaFA5CwSSx4kq3fptrxJZSkTBxMhx2tTN7Qy2Z2PzwElC9WjDXG7otNp2oA=="],
+    "jeasx": ["jeasx@3.4.1", "", { "dependencies": { "@fastify/send": "4.2.1", "@types/node": "26.6.12", "esbuild": "0.28.2", "fastify": "5.12.10", "jsx-async-runtime": "4.0.0" }, "bin": { "jeasx": "cli.js" } }, "sha512-4uNaXkLX9BJm9dVKuy/XqJynyAaS2sA/KSNzVJF8S1m/OJA0OCLOSIzGzKOPEd75++m0uJQBde1PbqeLrKtEhw=="],
 
     "json-schema-ref-resolver": ["json-schema-ref-resolver@3.0.1", "", { "dependencies": { "dequal": "^2.0.3" } }, "sha512-w+HwgljXpVwZ3IidoUR1qPZxSOQ+NRQWuVe6a5pe8XbHsNZE4UAwVPUvzZagn7yBKbJtt6UJnRFYbNTRPZI45Q=="],
 
