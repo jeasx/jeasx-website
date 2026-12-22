@@ -6,7 +6,7 @@
       "name": "jeasx-website",
       "dependencies": {
         "@mdx-js/esbuild": "3.1.1",
-        "jeasx": "3.4.1",
+        "jeasx": "3.4.2",
         "pagefind": "1.6.0",
         "prismjs": "1.30.0",
         "rehype-prism-plus": "2.0.2",
@@ -246,13 +246,13 @@
 
     "is-plain-obj": ["is-plain-obj@4.1.0", "", {}, "sha512-+Pgi+vMuUNkJyExiMBt5IlFoMyKnr5zhJ4Uspz58WOhBF5QoIZkFyNHIbBAtHwzVAgk5RtndVNsDRN61/mmDqg=="],
 
-    "jeasx": ["jeasx@3.4.1", "", { "dependencies": { "@fastify/send": "4.2.1", "@types/node": "26.6.12", "esbuild": "0.28.2", "fastify": "5.12.10", "jsx-async-runtime": "4.0.0" }, "bin": { "jeasx": "cli.js" } }, "sha512-4uNaXkLX9BJm9dVKuy/XqJynyAaS2sA/KSNzVJF8S1m/OJA0OCLOSIzGzKOPEd75++m0uJQBde1PbqeLrKtEhw=="],
+    "jeasx": ["jeasx@3.4.2", "", { "dependencies": { "@fastify/send": "4.2.1", "@types/node": "26.6.12", "esbuild": "0.28.2", "fastify": "5.12.10", "jsx-async-runtime": "4.0.1" }, "bin": { "jeasx": "cli.js" } }, "sha512-ep1t32IQeN/h5v0WpefUtE4GUkby/+ty0oLI7w/gSNU8czwpX9YpppCdv4RbouFiVdZx736GDcnYAuiYU7byWA=="],
 
     "json-schema-ref-resolver": ["json-schema-ref-resolver@3.0.1", "", { "dependencies": { "dequal": "^2.0.3" } }, "sha512-w+HwgljXpVwZ3IidoUR1qPZxSOQ+NRQWuVe6a5pe8XbHsNZE4UAwVPUvzZagn7yBKbJtt6UJnRFYbNTRPZI45Q=="],
 
     "json-schema-traverse": ["json-schema-traverse@1.0.0", "", {}, "sha512-NM8/P9n3XjXhIZn1lLhkFaACTOURQXjWhV4BA/RnOv8xvgqtqpAX9IO4mRQxSx1Rlo4tqzeqb0sOlruaOy3dug=="],
 
-    "jsx-async-runtime": ["jsx-async-runtime@4.0.0", "", {}, "sha512-I88wO0Yd5vawFnhzQ+BofvPbZxPYEYPYdhemLn5Y5XK0ao32pRphsmtL3ijVduZisCQPHUIVeFby4UNt0unUQA=="],
+    "jsx-async-runtime": ["jsx-async-runtime@4.0.1", "", {}, "sha512-JSRkyoX4zQB4UW529VaguQHOfdoa0uh8to62dQm/CNe+20d2wBh8GN6xHlCKbEdVfiAO8OvlV7AbYKoU8+Sp2Q=="],
 
     "light-my-request": ["light-my-request@6.8.4", "", { "dependencies": { "@fastify/deepmerge": "^3.1.0", "cookie": "^2.0.0", "process-warning": "^5.0.0", "set-cookie-parser": "^4.0.0" } }, "sha512-As7TK6TLedSWqXyRhISJw2BHXYFsxI7CzmuX2nyJYsh3S7GRoVg/zXpAMbl4SY3Masq8wE/Y0n7a5SSpiNqFAQ=="],
 

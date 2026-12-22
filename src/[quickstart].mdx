@@ -27,12 +27,11 @@ Hot reloading is enabled in `development mode`, allowing modified files to be au
 To run your project in `production mode`, you'll need to perform a build to export required metadata before starting the server:
 
 ```bash
-export NODE_ENV=production
 npm run build
 npm start
 ```
 
-Jeasx doesn't set `NODE_ENV=production` for you, so set it yourself for both the build and the server (see [environment variables](/configuration#environment-variables)).
+Both commands use `NODE_ENV=production` by default (see [environment variables](/configuration#environment-variables)).
 
 The build writes a manifest of all routes and files to `dist/.jeasx.manifest.js`. Since its name starts with a dot, make sure your deployment doesn't skip dotfiles (e.g. copy/rsync globs, upload tools or `.dockerignore` patterns), otherwise the production server won't start.
 

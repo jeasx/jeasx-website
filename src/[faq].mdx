@@ -101,10 +101,9 @@ Certainly! As Jeasx supports all [esbuild plugins](https://github.com/esbuild/co
 
 ## Can I use Jeasx as a Static Site Generator (SSG)?
 
-Yes, of course. Jeasx is a server side rendering framework at its heart, but it can be easily used to export a static site. In order to do so, build your application and start it in production mode. Set `NODE_ENV=production` for both steps, as the build reads `jeasx.config.js` and your `.env` files, too:
+Yes, of course. Jeasx is a server side rendering framework at its heart, but it can be easily used to export a static site. In order to do so, build your application and start it in production mode:
 
 ```bash
-export NODE_ENV=production
 npm run build
 npm start
 ```

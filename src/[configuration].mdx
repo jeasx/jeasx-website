@@ -41,7 +41,15 @@ To facilitate managing multiple configurations, Jeasx leverages layers of .env-f
 
 An existing environment variable will not be overwritten by subsequent environment files.
 
-**Please note:** Jeasx only sets `NODE_ENV=development` automatically when running `jeasx dev`. For production or testing, set `NODE_ENV` yourself (e.g. to `production` or `test`) for both the build and the server. It must be set in the environment: the files to load are chosen before any of them is read, so a `NODE_ENV` defined in a `.env` file doesn't select `.env.[NODE_ENV]` or `.env.[NODE_ENV].local`.
+**Please note:** `jeasx dev` always uses `NODE_ENV=development`, while `jeasx build` and `jeasx start` default to `production`. To use another value (e.g. `staging` or `test`), set it in the environment for both the build and the server:
+
+```bash
+export NODE_ENV=staging
+npm run build
+npm start
+```
+
+These commands ignore a `NODE_ENV` defined in a `.env` file. If you import `jeasx/serverless` directly instead of running `jeasx start`, there is no default, so set `NODE_ENV` yourself.
 
 <Highlight title="Environment variables for client code" icon={html(IconAttention)}>
   For security reasons, environment variables are not accessible in frontend JavaScript by default.
@@ -187,6 +195,19 @@ This allows you to enhance the functionality of the underlying [Fastify server](
 export default {
   /** @type {(fastify: import("fastify").FastifyInstance) => import("fastify").FastifyInstance | Promise<import("fastify").FastifyInstance>} */
   FASTIFY_SERVER: (fastify) => fastify.register(import("@fastify/compress")),
+};
+```
+
+You can also send requests to your own routes with `fastify.inject()`, e.g. to warm up a page before the server accepts connections. Register all plugins first, as Fastify doesn't accept new ones after the first request:
+
+```js
+export default {
+  /** @type {(fastify: import("fastify").FastifyInstance) => Promise<import("fastify").FastifyInstance>} */
+  FASTIFY_SERVER: async (fastify) => {
+    fastify.register(import("@fastify/compress"));
+    await fastify.inject("/");
+    return fastify;
+  },
 };
 ```
 

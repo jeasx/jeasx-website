@@ -157,12 +157,11 @@ export default async function ({ request, reply }) {
 
   // Don't respond with static "/robots.txt"
   if (request.path === "/robots.txt" && reply.file) {
-    reply.file.stream.destroy();
     reply.file = undefined;
   }
 }
 ```
 
-**Please note:** the file stream in `reply.file.stream` is opened before your guards run. If you remove or replace `reply.file` (like above), destroy its stream first, otherwise the file handle stays open.
+**Please note:** the file stream in `reply.file.stream` is opened before your guards run. If you remove or replace `reply.file` (like above), Jeasx closes the original stream automatically once the response is finished.
 
 </Layout>

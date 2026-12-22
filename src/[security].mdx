@@ -79,6 +79,8 @@ Paths with invalid URL encoding, null bytes or `.` / `..` segments are rejected 
 
 Requests like `/[index]`, `/[...guard]` or `/[...path]` never call these routes directly, no matter how they are cased. The only exception is `/404`, which renders your `[404]` route with status `200` (see [404 routes](/routes#404-routes)). Guards always run, also for requests to static files, so you can protect files with a guard as well.
 
+**Please note:** if a guard fails to load (e.g. because it reads a missing file at the top level), it is never skipped. Requests to all routes and files below it are answered with status `500` instead, so they stay protected.
+
 ### Server code is never served
 
 Compiled routes, their sourcemaps and other outputs (e.g. `[index].css`) are never served as static files, neither in development nor in production. This includes Windows tricks like `/[index].js.` or `/[index].js::$DATA`.
