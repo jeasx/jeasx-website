@@ -22,6 +22,8 @@
   color: var(--prose-body);
   font-size: 1rem;
   line-height: 1.75;
+  /* Break long inline code and urls instead of overflowing on small screens */
+  overflow-wrap: break-word;
 
   & :where(p:not(.not-prose *)) {
     margin-block: 1.25em;
