@@ -195,6 +195,8 @@ function Greeting(this: ThisContext, { name }: { name: string }) {
 }
 ```
 
+Use `JSX.Children` as the type of the `children` prop, and also as the return type of sync components that return their `children` directly.
+
 If you prefer plain JavaScript, you get the same type hints in your editor with JSDoc comments, e.g. `/** @param {import("./types").RouteProps} props */` or `/** @this {import("./types").ThisContext} */`.
 
 **Please note:** esbuild only removes types, it doesn't check them. Install `typescript` and run `npx tsc --noEmit` (e.g. in your CI) to find type errors. `jeasx.config.js` isn't compiled by esbuild, so it can't be written in TypeScript unless you compile it yourself (see [configuration](/configuration#jeasx-config)).

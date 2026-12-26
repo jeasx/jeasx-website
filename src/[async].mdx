@@ -73,7 +73,7 @@ export default function () {
 }
 ```
 
-You can also pass promises directly as children or attribute values, e.g. `<p>{loadGreeting()}</p>` or `<img src={loadAvatarUrl(user)} />`. They are awaited automatically.
+You can also pass promises directly as children, e.g. `<p>{loadGreeting()}</p>`. They are awaited automatically. Attribute values aren't, so await them first, e.g. `<img src={await loadAvatarUrl(user)} />`.
 
 <a id="where"></a>
 
@@ -178,7 +178,7 @@ export default function () {
 }
 ```
 
-If the client disconnects, the generator is stopped like a `for await` loop on `break` once its current item has arrived, so its `finally` block runs and can close the cursor. A `ReadableStream` of strings can be rendered as a child the same way. Its text is escaped like any other string. Bytes fail the render, so decode a `fetch()` body first: `response.body.pipeThrough(new TextDecoderStream())`. Pass Node.js streams as web streams (`Readable.toWeb(stream)`), as a Node.js stream that fails (e.g. a missing file) while nothing listens crashes Node.
+If the client disconnects, the generator is stopped like a `for await` loop on `break` once its current item has arrived, so its `finally` block runs and can close the cursor. A `ReadableStream` of strings can be rendered as a child the same way. Its text is escaped like any other string. Bytes fail the render, so decode a `fetch()` body first: `response.body.pipeThrough(new TextDecoderStream())`. Pass Node.js streams as web streams and decode them, e.g. `Readable.toWeb(fs.createReadStream(path)).pipeThrough(new TextDecoderStream())`. Don't set an encoding on the stream itself (e.g. `createReadStream(path, "utf8")`), as this can crash Node.js. So can a Node.js stream passed directly if it fails (e.g. a missing file) while nothing listens.
 
 <a id="databases"></a>
 
