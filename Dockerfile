@@ -10,7 +10,7 @@ COPY . ./
 
 RUN bun jeasx build
 
-HEALTHCHECK --interval=30s --timeout=5s CMD wget -qO- "http://localhost:${PORT:-3000}/health" > /dev/null || exit 1
+HEALTHCHECK --interval=30s --timeout=5s CMD wget -qO- http://localhost:3000/index.html > /dev/null || exit 1
 
 # Export static site with wget
 RUN bun jeasx start & \
