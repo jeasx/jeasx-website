@@ -28,11 +28,11 @@ In Jeasx, a file system-based routing system is at the heart of the framework.
 
 All server routes can be put anywhere in the `src` directory with filenames enclosed with brackets (`[news].jsx`) and should be defined as default exported functions that receive [request](https://fastify.dev/docs/latest/Reference/Request) and [reply](https://fastify.dev/docs/latest/Reference/Reply) objects from Fastify as props.
 
-Routes can be written using JSX (or [MDX](/jsx#mdx) if installed and configured), but can also be written in JavaScript and/or TypeScript, or any other file type supported by `esbuild`.
+Routes can be written using JSX (or [MDX](/jsx#mdx) if installed and configured), but can also be written in JavaScript and/or TypeScript, or any other file type supported by your bundler.
 
 A route can return various types of payloads for the client, including HTML (default), JSON, or other formats (see [what a route can return](/requests#return-values)). If you need to perform asynchronous operations, you can declare your route or imported components as async.
 
-**Please note:** Jeasx doesn't specify any hardcoded outbase directory for `esbuild`, so it defaults to the lowest common ancestor directory for all your routes. So when you put _all_ your routes into a dedicated folder (e.g. `src/routes`), `routes` will be removed from the resulting path.
+**Please note:** there is no fixed base directory for routes. The bundler uses the lowest common ancestor directory of all your routes. So when you put _all_ your routes into a dedicated folder (e.g. `src/routes`), `routes` will be removed from the resulting path.
 
 <a id="named-routes"></a>
 
@@ -79,7 +79,7 @@ The only rule for named routes is to enclose the base filename within brackets. 
   </tbody>
 </table>
 
-A route doesn't have to export a function: if the default export is a value (e.g. the object esbuild creates from `[health].json`), it is sent as response as is.
+A route doesn't have to export a function: if the default export is a value (e.g. the object created from `[health].json`), it is sent as response as is.
 
 ### Code example
 
@@ -109,7 +109,7 @@ export default function ({ request }) {
 
 ## Dynamic routes
 
-Dynamic routes are wildcards designed to capture all requests for the current folder and its subfolders. They enable the creation of content with a dynamic URL structure, such as pages retrieved from a CMS. If a named route exists in the same folder as a dynamic route, the named route takes precedence. The name for a dynamic route is fixed and must be `[...path]`, with any file extension supported by your build (e.g. `[...path].jsx`, `[...path].ts` or `[...path].mdx`).
+Dynamic routes are wildcards designed to capture all requests for the current folder and its subfolders. They enable the creation of content with a dynamic URL structure, such as pages retrieved from a CMS. A dynamic route also answers the URL of the folder itself, unless there is an `[index]` route. If a named route exists in the same folder as a dynamic route, the named route takes precedence. The name for a dynamic route is fixed and must be `[...path]`, with any file extension supported by your build (e.g. `[...path].jsx`, `[...path].ts` or `[...path].mdx`).
 
 <table class="route-table">
   <thead>
@@ -121,7 +121,7 @@ Dynamic routes are wildcards designed to capture all requests for the current fo
   <tbody>
     <tr>
       <td>src/products/[...path].jsx</td>
-      <td>/products/1, /products/category/2, /products/**/*</td>
+      <td>/products, /products/1, /products/category/2, /products/**/*</td>
     </tr>
   </tbody>
 </table>
@@ -135,7 +135,8 @@ import Layout from "../components/Layout";
 export default async function ({ request, reply }) {
   // e.g. /products/1 => "1"
   const id = request.path.split("/").at(-1);
-  const product = await (await fetch(`https://dummyjson.com/product/${id}`)).json();
+  const url = `https://dummyjson.com/product/${encodeURIComponent(id)}`;
+  const product = await (await fetch(url)).json();
 
   if (product.message) {
     reply.status(404);
@@ -241,6 +242,19 @@ export default function ({ message }) {
   return <p>{message ? message : "No message for you"}</p>;
 }
 ```
+
+Guards also run for static files like `/index.css`. If a guard does work which is only needed for pages (e.g. loading a session from a database), skip it for files with `reply.file` (see [intercept static assets](/browser#reply-file)):
+
+```js
+export default async function ({ request, reply }) {
+  if (reply.file) {
+    return;
+  }
+  this.user = await loadUser(request);
+}
+```
+
+Don't skip files in a guard which protects access, otherwise everybody can load the files below it.
 
 Special routes like `[index]`, `[...path]` or `[...guard]` can't be called by their names: requests like `/index`, `/...guard` or `/[...guard]` don't run these routes, but are handled like any other unknown URL (by a `[...path]` or `[404]` route, or answered with an empty `404`). The only exception is `/404` (see [404 routes](#404-routes)). Requests with invalid URL encoding, null bytes or `.`/`..` segments are answered with status `400`.
 

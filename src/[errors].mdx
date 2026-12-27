@@ -80,7 +80,7 @@ export default {
 };
 ```
 
-Without your own handler, Fastify answers with a JSON error, which isn't what visitors of a website expect.
+Without your own handler, Fastify answers with a JSON error. That isn't what visitors of a website expect, and it contains the original error message, which can reveal internal details. So register your own handler before you go live. The quickstart template already comes with a simple one.
 
 <Highlight title="Never show error details in production" icon={html(IconWarning)} variant={true}>
 
@@ -92,7 +92,7 @@ Error messages and stack traces can reveal file paths, queries or secrets. Show 
 
 ## Error pages with JSX
 
-`jeasx.config.js` isn't compiled by esbuild, so it can't contain JSX. To render your error page with your layout, write the config as `jeasx.config.jsx` and compile it to `jeasx.config.js` with your own npm script (see [configuration](/configuration#jeasx-config) for the esbuild command). The error handler can then render JSX to a string with `jsxToString`:
+`jeasx.config.js` isn't compiled, so it can't contain JSX. To render your error page with your layout, write the config as `jeasx.config.jsx` and compile it to `jeasx.config.js` with your own npm script (see [configuration](/configuration#jeasx-config) for the esbuild command). The error handler can then render JSX to a string with `jsxToString`:
 
 ```jsx
 // jeasx.config.jsx

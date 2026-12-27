@@ -18,6 +18,7 @@ import Next from "./components/Next";
       { label: "JSX differences", link: "#jsx-differences" },
       { label: "Escaping", link: "#escaping" },
       { label: "Example", link: "#example" },
+      { label: "Slots & render props", link: "#slots" },
       { label: "XML", link: "#xml" },
       { label: "Transforming at runtime", link: "#transforming" },
       { label: "Context", link: "#context" },
@@ -39,6 +40,7 @@ Jeasx uses a syntax similar to React, but there are some important differences. 
 
 - You can use asynchronous code out of the box: mark your component as `async` and use `await` to resolve promises. You can also pass promises directly as children (e.g. `<div>{fetchUser()}</div>`). Attribute values aren't awaited, so await them in the component first (e.g. `<img src={await loadImageUrl()} />`).
 - Attribute names are the same as in HTML, therefore you must use `class` instead of `className` or `aria-label` instead of `ariaLabel`.
+- Some attributes need the words `true` or `false`. Write them as strings, e.g. `aria-hidden="true"` or `aria-expanded={isOpen ? "true" : "false"}`. Unlike in React, `aria-hidden={true}` renders `aria-hidden=""`, which has no effect.
 - The `class` and `style` attributes must be <strong>strings</strong>. Objects and arrays are not converted to class lists or CSS, but rendered as JSON like any other attribute (see below), so use a helper like [clsx](https://github.com/lukeed/clsx) for conditional classes (e.g. `<h1 class={clsx("center", { active })} style="color: red; margin-top: 1rem">...</h1>`).
 - `children` are passed as written: a single child as is, several children as an array, and no `children` prop at all without children. Normalize with `[children ?? []].flat()` before calling array methods.
 - Iterables (e.g. `Set` or generators) can be used as children. They are read in full before their first item renders. Async iterables (e.g. async generators) and `ReadableStream`s of strings are rendered in order as items arrive (see [streaming lists](/async#lists)).
@@ -74,7 +76,7 @@ This also applies to the content of `<script>` and `<style>` tags: it is escaped
 <script>{html("if (a < b) { console.log('ok'); }")}</script>
 ```
 
-Never put untrusted input into inline scripts or styles. To pass data to browser code, use a `data-*` attribute instead (see [CSS & JavaScript](/browser#interactivity)).
+Never put untrusted input into inline scripts or styles. To pass data to browser code, use a `data-*` attribute instead (see [Interactivity](/interactivity#data)).
 
 `html()` accepts only strings, anything else renders nothing. To include trusted markup from a stream, e.g. the body of a `fetch()` to your own backend, read it first:
 
@@ -129,6 +131,47 @@ export default async function () {
 ```
 
 [View the result of the above code](/jsx-jokes)
+
+<a id="slots"></a>
+
+### Slots and render props
+
+Any prop can hold JSX, so a component can offer several slots besides `children`. Use a default value as fallback:
+
+```jsx
+function Card({ header, footer = <small>No footer</small>, children }) {
+  return (
+    <article>
+      <header>{header}</header>
+      {children}
+      <footer>{footer}</footer>
+    </article>
+  );
+}
+
+<Card header={<strong>Jeasx</strong>}>
+  <p>JSX with ease</p>
+</Card>;
+```
+
+If the markup depends on data the component loads, pass a function as child. The component loads the data and the caller decides how it looks:
+
+```jsx
+async function Users({ children }) {
+  const users = await loadUsers();
+  return children(users);
+}
+
+<Users>
+  {(users) => (
+    <ul>
+      {users.map((user) => (
+        <li>{user.name}</li>
+      ))}
+    </ul>
+  )}
+</Users>;
+```
 
 <a id="xml"></a>
 
@@ -339,6 +382,8 @@ export default {
 };
 ```
 
+If you bundle with Bun, use the same plugin in `BUN_SERVER_OPTIONS`.
+
 Then simply create a route with the `.mdx` extension and begin writing markdown. You can import and use existing JSX components right inside your markdown content. Conversely, it's also possible to import MDX components into JSX files.
 
 **Please note:** to access props in MDX, you have to use `props` as explicit namespace (e.g.
@@ -370,6 +415,7 @@ You can easily access existing `props` in MDX:
 
 - Path: {props.request.path}
 - Route: {props.request.route}
+
 </Layout>
 ```
 

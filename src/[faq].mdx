@@ -95,7 +95,7 @@ Jeasx renders the page in order, so the `<head>` is already sent when a nested c
 
 ## Is it possible to use CSS frameworks like Sass or Tailwind?
 
-Certainly! As Jeasx supports all [esbuild plugins](https://github.com/esbuild/community-plugins), you can use the existing ecosystem.
+Certainly! Jeasx supports all [esbuild plugins](https://github.com/esbuild/community-plugins) and [Bun plugins](https://bun.com/docs/bundler/plugins), so you can use the existing ecosystem. See [configuration](/configuration#esbuild-browser-options) for an example with Sass.
 
 <a id="static-site-generator"></a>
 
@@ -149,7 +149,7 @@ export default {
 
 ## Can I use TypeScript?
 
-Yes. esbuild compiles TypeScript out of the box, so you can write routes, components and browser code as `.ts` or `.tsx` files (e.g. `src/[index].tsx` or `src/browser/index.ts`) without any configuration.
+Yes. Both esbuild and Bun compile TypeScript out of the box, so you can write routes, components and browser code as `.ts` or `.tsx` files (e.g. `src/[index].tsx` or `src/browser/index.ts`) without any configuration.
 
 Your `tsconfig.json` only has to extend the configuration shipped with Jeasx, which sets up JSX with `jsx-async-runtime`:
 
@@ -199,7 +199,7 @@ Use `JSX.Children` as the type of the `children` prop, and also as the return ty
 
 If you prefer plain JavaScript, you get the same type hints in your editor with JSDoc comments, e.g. `/** @param {import("./types").RouteProps} props */` or `/** @this {import("./types").ThisContext} */`.
 
-**Please note:** esbuild only removes types, it doesn't check them. Install `typescript` and run `npx tsc --noEmit` (e.g. in your CI) to find type errors. `jeasx.config.js` isn't compiled by esbuild, so it can't be written in TypeScript unless you compile it yourself (see [configuration](/configuration#jeasx-config)).
+**Please note:** the bundler only removes types, it doesn't check them. Install `typescript` and run `npx tsc --noEmit` (e.g. in your CI) to find type errors. `jeasx.config.js` isn't compiled, so it can't be written in TypeScript unless you compile it yourself (see [configuration](/configuration#jeasx-config)).
 
 <a id="testing"></a>
 
@@ -220,6 +220,16 @@ test("escapes the name", async () => {
 });
 ```
 
-Test files contain JSX, so run them with a test runner that compiles JSX with `jsx-async-runtime` as import source or bundle them with esbuild first. For end-to-end tests, start your app with `npm run build && npm start` and use a tool like [Playwright](https://playwright.dev). Test files without brackets in their names are never exposed as routes.
+Node.js can't run JSX directly, so bundle the test files with esbuild first and run them with the built-in test runner. Add a script to your `package.json` (and `dist-test` to your `.gitignore`):
+
+```json
+{
+  "scripts": {
+    "test": "esbuild \"src/**/*.test.*\" --bundle --packages=external --platform=node --format=esm --outdir=dist-test && node --test \"dist-test/**/*.test.js\""
+  }
+}
+```
+
+If a component reads the [context](/jsx#context), pass one with `jsxToString.call({ request, reply }, <Nav />)`. Fake objects with just the properties you need are fine. The Expo shows [more examples](https://expo.jeasx.dev/testing). For end-to-end tests, start your app with `npm run build && npm start` and use a tool like [Playwright](https://playwright.dev). Test files without brackets in their names are never exposed as routes.
 
 </Layout>

@@ -33,8 +33,9 @@ Wherever you host your application, the same basics apply:
 - **Ship the manifest:** the build writes `dist/.jeasx.manifest.js`. As its name starts with a dot, make sure your deployment doesn't skip dotfiles (e.g. copy/rsync globs, upload tools or `.dockerignore` patterns), otherwise the production server won't start.
 - **HOST & PORT:** `jeasx start` listens on all interfaces (`::`) and port `3000` by default. Set `PORT` if your platform expects another port (see [configuration](/configuration#host-port)).
 - **Health check:** let your platform or load balancer check a cheap route, e.g. a `src/[health].json` file containing `{ "status": "ok" }`, which is served at `/health`.
-- **Graceful shutdown:** Jeasx closes the server cleanly on `SIGINT` and `SIGTERM`, so running requests can finish when a container is stopped or replaced.
+- **Graceful shutdown:** Jeasx closes the server cleanly on `SIGINT` and `SIGTERM`, so running requests can finish when a container is stopped or replaced. If you use long-lived responses like [Server-Sent Events](/requests#live), set `forceCloseConnections: true` in [`FASTIFY_SERVER_OPTIONS`](/configuration#fastify-server-options), otherwise they keep the server from stopping.
 - **Secrets:** pass secrets as environment variables of your platform and don't ship `.env` files with secrets in your image.
+- **Reverse proxy:** if a proxy terminates TLS, set [`trustProxy`](/configuration#trust-proxy), so secure cookies, `request.protocol` and `request.ip` work as expected.
 - **Security:** terminate TLS in a reverse proxy and go through the [security checklist](/security#checklist).
 
 <a id="vps"></a>

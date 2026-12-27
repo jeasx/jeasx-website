@@ -8,7 +8,7 @@ import Next from "./components/Next";
   description="How to handle assets for use in a web browser"
   category="CSS & JavaScript"
   headline="How to handle assets for use in a web browser"
-  next={<Next link="/configuration" label="How to configure Jeasx?" />}
+  next={<Next link="/interactivity" label="How to make pages interactive?" />}
   aside={
     <Aside links={[
       { label: "Static assets", link: "#static-assets" },
@@ -58,7 +58,7 @@ Static files are only served for `GET` and `HEAD` requests. Other methods (e.g. 
 
 CSS, JavaScript, or TypeScript files that require processing and minification should be stored in the `src` directory and must be named as `index.[css|js|jsx|ts|tsx]`. Only index files serve as bundle entries and are accessible to the client. This approach offers flexibility in creating a custom directory layout.
 
-**Please note:** Jeasx doesn't specify any hardcoded outbase directory for esbuild, so it defaults to the lowest common ancestor directory for all your browser assets. So when you put _all_ your assets into a dedicated folder (e.g. `src/browser`), `browser` will be removed from the resulting path.
+**Please note:** there is no fixed base directory for browser assets. The bundler uses the lowest common ancestor directory of all your browser assets. So when you put _all_ your assets into a dedicated folder (e.g. `src/browser`), `browser` will be removed from the resulting path.
 
 <table class="route-table">
   <thead>
@@ -85,7 +85,7 @@ CSS, JavaScript, or TypeScript files that require processing and minification sh
 
 **Please note:** the `dist` directory is cleaned before every build, so never put files into `dist` by hand. Use `public` instead. If a file exists in both `dist` and `public`, the file from `dist` wins.
 
-**Please note:** as JavaScript or TypeScript is compiled to [ECMAScript modules (ESM) via esbuild](https://esbuild.github.io/api/#format-esm), you should add `type="module"` to your script tags to avoid subtle errors.
+**Please note:** as JavaScript or TypeScript is compiled to [ECMAScript modules (ESM)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules), you should add `type="module"` to your script tags to avoid subtle errors.
 
 <a id="cache-busting"></a>
 
@@ -103,41 +103,20 @@ export default {
 };
 ```
 
-Append it to your asset URLs, e.g. in your layout:
+If you bundle with Bun, add the same `define` to `BUN_SERVER_OPTIONS`. Append the build id to your asset URLs, e.g. in your layout:
 
 ```jsx
 <link rel="stylesheet" href={`/index.css?v=${process.env.BUILD_ID}`} />
 <script type="module" src={`/index.js?v=${process.env.BUILD_ID}`}></script>
 ```
 
-Static files ignore the query string, so no further setup is needed. Assets referenced from your CSS (e.g. fonts or images loaded via esbuild's `file` loader) get a content hash from esbuild anyway.
+Static files ignore the query string, so no further setup is needed. Assets referenced from your CSS (e.g. fonts or images loaded via the `file` loader) get a content hash from the bundler anyway.
 
 <a id="interactivity"></a>
 
 ## Interactivity in the browser
 
-Jeasx renders HTML on the server and sends no JavaScript by default. For interactive parts, pick the smallest tool that does the job:
-
-- **Plain JavaScript** in `index.js` for small enhancements, e.g. a confirmation dialog (see the [tutorial](/tutorial#browser)).
-- **[htmx](https://four.htmx.org)** to update parts of a page with HTML fragments rendered by your routes. This fits Jeasx very well, as every route can return a fragment.
-- **Islands** with a client-side library like [Preact](https://preactjs.com) for rich widgets. Render a placeholder on the server and mount the widget in the browser.
-
-Pass data from the server to browser code via `data-*` attributes. Objects are serialized to escaped JSON automatically:
-
-```jsx
-// Server: render a placeholder with initial data
-<div class="counter" data-props={{ start: 5 }}></div>
-```
-
-```js
-// Browser: src/browser/index.js
-document.querySelectorAll(".counter").forEach((element) => {
-  const { start } = JSON.parse(element.dataset.props);
-  // mount your widget here
-});
-```
-
-The [Expo](https://expo.jeasx.dev) shows complete examples for htmx, Preact and more.
+Jeasx renders HTML on the server and sends no JavaScript by default. To make parts of a page interactive, use plain JavaScript, HTML fragments with htmx, your JSX components or islands with a client-side framework. See [Interactivity](/interactivity) for examples of each approach.
 
 <a id="reply-file"></a>
 

@@ -15,8 +15,8 @@ Pages are written as [MDX](https://mdxjs.com) files in `src/` (filename equals t
 
 The site is rendered via server-side JSX, then flattened to a fully static site in the [Dockerfile](Dockerfile) — there is no built-in export step; the build pipeline is:
 
-1. `npm ci` and install Caddy
-2. `node --run build` — jeasx compiles all routes/components with esbuild to `dist/`
+1. Install Caddy and the dependencies with `bun install`
+2. `bun jeasx build` — jeasx compiles all routes/components with Bun to `dist/`
 3. Start the production server on port 3000
 4. Crawl it with `wget --mirror` into `www/`:
    ```bash
@@ -25,10 +25,10 @@ The site is rendered via server-side JSX, then flattened to a fully static site 
    ```
    This renders every page (plus linked assets) to plain HTML files, including a `/404` page.
 5. Copy `public/` (favicon, sitemap etc.) on top of `www/`
-6. Build a full-text search index with `npx pagefind --site www`
+6. Build a full-text search index with `bunx pagefind --site www`
 7. Serve `www/` with Caddy ([Caddyfile](Caddyfile)) as a plain file server, with long-lived caching for assets and `Content-Type` headers for extensionless HTML files; missing files fall back to `/404`
 
-The result: the Node.js server only exists at build time; production is a static container with Caddy.
+The result: the Jeasx server only exists at build time; production is a static container with Caddy.
 
 ## Deployment
 

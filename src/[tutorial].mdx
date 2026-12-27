@@ -750,7 +750,7 @@ This is the Jeasx way: a lean core, plus the full power of [Fastify](https://fas
 
 ## Step 9: Add CSS and JavaScript
 
-Your app works, but it doesn't look nice yet. Files named `index.css` or `index.js` (or `.ts`, `.jsx`, `.tsx`) in `src` are bundled by esbuild for the browser. Create `src/browser/index.css`:
+Your app works, but it doesn't look nice yet. Files named `index.css` or `index.js` (or `.ts`, `.jsx`, `.tsx`) in `src` are bundled for the browser. Create `src/browser/index.css`:
 
 ```css
 @view-transition {
@@ -1165,7 +1165,7 @@ document.querySelectorAll("img.cover").forEach((img) => {
 });
 ```
 
-Your layout already links both files. They are served at `/index.css` and `/index.js`, without `browser` in the URL. Why? esbuild builds all `index.*` files below `src` and keeps their folder structure, but relative to the deepest folder they all have in common. As both files live in `src/browser`, this common folder is `src/browser` itself, so it doesn't show up in the URL. The folder name `browser` is just a convention: you could also put your assets directly in `src` or in any other folder. Just keep in mind that the URLs change once your assets are spread over several folders. If you add `src/admin/index.js`, for example, the common folder becomes `src`, and your files are served at `/browser/index.css`, `/browser/index.js` and `/admin/index.js`. That's why it's a good idea to keep all browser assets in one folder.
+Your layout already links both files. They are served at `/index.css` and `/index.js`, without `browser` in the URL. Why? The bundler builds all `index.*` files below `src` and keeps their folder structure, but relative to the deepest folder they all have in common. As both files live in `src/browser`, this common folder is `src/browser` itself, so it doesn't show up in the URL. The folder name `browser` is just a convention: you could also put your assets directly in `src` or in any other folder. Just keep in mind that the URLs change once your assets are spread over several folders. If you add `src/admin/index.js`, for example, the common folder becomes `src`, and your files are served at `/browser/index.css`, `/browser/index.js` and `/admin/index.js`. That's why it's a good idea to keep all browser assets in one folder.
 
 Reload the page to see the styles. In the admin area, the CSS selector `:target` now highlights the book you've just updated, and deleting a book asks for confirmation first. On the detail page, an animated placeholder is shown while the cover image loads. Once the image has loaded, the script adds the class `loaded` and the cover fades in.
 
@@ -1190,7 +1190,8 @@ The build minifies your code and creates an index of all routes and files, so th
   A Jeasx app is a regular Node.js server, so you can run it nearly everywhere: on a VPS, in a
   Docker container or on Vercel. Create projects with `--with-docker` or `--with-vercel` to get the
   needed files. Please note that the books of this tutorial live in memory, so they are reset on
-  every restart. See [hosting](/hosting) for details.
+  every restart. If a reverse proxy terminates TLS for your app, set `trustProxy`, so the login
+  cookie is only sent via HTTPS. See [hosting](/hosting) for details.
 </Highlight>
 
 ## What you've learned
@@ -1204,6 +1205,6 @@ Congratulations, you've built your first Jeasx app! Let's recap:
 - `index.css` and `index.js` files in `src` are bundled for the **browser**. Static files go into `public`.
 - `.env` files and `jeasx.config.js` let you **configure** everything, using the full power of Fastify and esbuild.
 
-Want to see more? The [Expo](https://expo.jeasx.dev) shows a lot of examples, e.g. for cookies, file uploads, htmx or Preact. Or continue with the essentials to learn all the details.
+Want to see more? The [Expo](https://expo.jeasx.dev) shows a lot of examples, e.g. for cookies, file uploads, htmx or Preact. Read [Interactivity](/interactivity) to render your components in the browser, or continue with the essentials to learn all the details.
 
 </Layout>

@@ -101,7 +101,7 @@ Files like `public/.env` or `public/.git/config` aren't served unless you explic
 - **Dev server is local:** `jeasx dev` only listens on `localhost`, so your development server isn't reachable from the network unless you set `HOST`.
 - **Clean builds:** `dist` is deleted before every build, so outputs of deleted routes can't be served anymore.
 - **No env vars in the browser:** environment variables are never exposed to browser bundles automatically. You decide explicitly via `define` in `ESBUILD_BROWSER_OPTIONS` (or `BUN_BROWSER_OPTIONS`) which values the browser gets.
-- **Graceful shutdown:** the server closes cleanly on `SIGINT` and `SIGTERM`, which avoids broken responses when containers are stopped.
+- **Graceful shutdown:** the server closes cleanly on `SIGINT` and `SIGTERM` (see [Hosting](/hosting#checklist)), which avoids broken responses when containers are stopped.
 
 <a id="watch-out"></a>
 
@@ -140,11 +140,55 @@ In [XML](/jsx#xml), escaping protects the markup, but doesn't remove control cha
 
 ### Set security headers
 
-Jeasx doesn't set HTTP security headers like `Content-Security-Policy`, `Strict-Transport-Security` or `X-Content-Type-Options` for you. Set them in your root guard, a reverse proxy, or with [@fastify/helmet](https://github.com/fastify/fastify-helmet). A strict Content-Security-Policy is the best second line of defense against XSS.
+Jeasx doesn't set HTTP security headers like `Content-Security-Policy`, `Strict-Transport-Security` or `X-Content-Type-Options` for you. Set them in your root guard, a reverse proxy, or with [@fastify/helmet](https://github.com/fastify/fastify-helmet).
+
+A strict Content-Security-Policy is the best second line of defense against XSS. Create a random nonce for each request in a guard and allow only scripts which carry it:
+
+```js
+// src/[...guard].js
+import { randomBytes } from "node:crypto";
+
+export default function ({ reply }) {
+  // Static files need no nonce.
+  if (reply.file) {
+    return;
+  }
+  this.nonce = randomBytes(16).toString("base64");
+  reply
+    .header(
+      "content-security-policy",
+      `script-src 'nonce-${this.nonce}' 'strict-dynamic'; object-src 'none'; base-uri 'self'`,
+    )
+    // A cached page would use the same nonce for all visitors.
+    .header("cache-control", "no-store");
+}
+```
+
+Then add the nonce to the script tags in your layout: `<script type="module" src="/index.js" nonce={this.nonce}></script>`. Inline event handlers like `onclick="..."` don't run with this policy. See the [CSP example](https://expo.jeasx.dev/csp) for a complete policy.
+
+<a id="csrf"></a>
 
 ### Handle forms and cookies with care
 
-Jeasx doesn't include sessions, authentication or CSRF protection. When you accept form submissions or use cookies, add CSRF tokens (e.g. with [@fastify/csrf-protection](https://github.com/fastify/csrf-protection)) and set cookies with `HttpOnly`, `Secure` and `SameSite` flags.
+Jeasx doesn't include sessions, authentication or CSRF protection. Set cookies with `HttpOnly`, `Secure` and `SameSite` flags, and reject form submissions from other sites. Browsers tell you where a request comes from with the `Sec-Fetch-Site` header, so a few lines in your root guard protect all routes:
+
+```js
+// src/[...guard].js
+export default function ({ request, reply }) {
+  const isReadOnly = request.method === "GET" || request.method === "HEAD";
+  const site = request.headers["sec-fetch-site"];
+  if (!isReadOnly && site && site !== "same-origin" && site !== "none") {
+    reply.status(403);
+    return "Cross-site requests are not allowed.";
+  }
+}
+```
+
+This only works if `GET` requests never change data. Browsers send the header only to `https` sites and `localhost`, and old browsers don't send it at all, so such requests pass this check. The [helper of the Expo](https://github.com/jeasx/jeasx-expo/blob/main/src/@helpers/isCrossSite.js) checks the `Origin` header in this case. If you prefer tokens, use [@fastify/csrf-protection](https://github.com/fastify/csrf-protection).
+
+### Tell Fastify about your reverse proxy
+
+Behind a proxy which terminates TLS, cookies with `secure: "auto"` lose their `Secure` flag and `request.ip` is the address of the proxy, so a rate limit would treat all visitors as one. Set [`trustProxy`](/configuration#trust-proxy) to fix both.
 
 ### Limit and validate input
 
@@ -170,9 +214,15 @@ Update Jeasx and your other dependencies regularly to get the latest security fi
 - Validate URLs, allowlist attributes and never spread untrusted objects into props.
 - Set security headers, especially a Content-Security-Policy.
 - Add CSRF protection and secure cookie flags if you handle forms or sessions.
-- Terminate TLS with a reverse proxy (e.g. [Caddy](https://caddyserver.com)), see [Hosting](/hosting).
+- Terminate TLS with a reverse proxy (e.g. [Caddy](https://caddyserver.com)) and set `trustProxy`, see [Hosting](/hosting).
 - Show generic error pages and keep secrets out of `public` and browser bundles.
 - Keep Jeasx and all dependencies up to date.
+
+</Highlight>
+
+<Highlight title="See it in action">
+
+The Expo shows [login and sessions](https://expo.jeasx.dev/login), [signed cookies](https://expo.jeasx.dev/signed-cookies) with CSRF tokens, a [Content Security Policy](https://expo.jeasx.dev/csp), [rate limiting](https://expo.jeasx.dev/rate-limit) and [bot protection](https://expo.jeasx.dev/cap).
 
 </Highlight>
 

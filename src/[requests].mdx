@@ -15,11 +15,13 @@ import Next from "./components/Next";
       { label: "Reading requests", link: "#reading" },
       { label: "HTTP methods", link: "#methods" },
       { label: "Forms", link: "#forms" },
+      { label: "File uploads", link: "#uploads" },
       { label: "Return values", link: "#return-values" },
       { label: "Status & headers", link: "#status-headers" },
       { label: "Redirects", link: "#redirects" },
       { label: "Cookies", link: "#cookies" },
       { label: "JSON APIs", link: "#json" },
+      { label: "Live updates", link: "#live" },
     ]}/>
   }
 >
@@ -61,6 +63,7 @@ A route answers all HTTP methods. Check `request.method` to handle them differen
 export default async function ({ request, reply }) {
   switch (request.method) {
     case "GET":
+    case "HEAD": // Like GET, but the server sends only the headers.
       return <SubscribeForm />;
     case "POST":
       await saveSubscription(request.body);
@@ -110,7 +113,59 @@ export default async function ({ request, reply }) {
 }
 ```
 
-Values from the request are escaped automatically when you render them, so the form can safely show the submitted input again. For file uploads, use [@fastify/multipart](https://github.com/fastify/fastify-multipart). Don't forget CSRF protection if your forms change data for logged-in users (see [Security](/security)).
+Values from the request are escaped automatically when you render them, so the form can safely show the submitted input again. Don't forget CSRF protection if your forms change data for logged-in users (see [Security](/security#csrf)).
+
+The Expo shows [form validation](https://expo.jeasx.dev/validation) with messages for each field and a [booking form](https://expo.jeasx.dev/wizard) with several steps.
+
+<a id="uploads"></a>
+
+## File uploads
+
+Fastify rejects `multipart/form-data` requests with status `415` until you register a parser. Use [@fastify/multipart](https://github.com/fastify/fastify-multipart) if you want to stream large files, e.g. to a disk or an object storage.
+
+For small files, the web standard `formData()` is enough. Register an empty parser, so the body is left untouched for your route:
+
+```js
+// jeasx.config.js
+export default {
+  FASTIFY_SERVER: (fastify) => fastify.addContentTypeParser("multipart/form-data", async () => {}),
+};
+```
+
+Then read the form in your route. Uploaded files are standard [File](https://developer.mozilla.org/en-US/docs/Web/API/File) objects:
+
+```jsx
+// src/[upload].jsx
+const MAX_BYTES = 5 * 1024 * 1024;
+
+export default async function ({ request, reply }) {
+  if (request.method === "POST") {
+    // The upload is read into memory and `bodyLimit` doesn't apply here, so check the size first.
+    if (!(Number(request.headers["content-length"]) <= MAX_BYTES)) {
+      reply.status(413);
+      return <p>Please choose a file up to 5 MB.</p>;
+    }
+    const form = await new Response(request.raw, {
+      headers: { "content-type": request.headers["content-type"] },
+    }).formData();
+    const file = form.get("upload");
+    return (
+      <p>
+        Received {file.name} ({file.size} bytes)
+      </p>
+    );
+  }
+
+  return (
+    <form method="post" enctype="multipart/form-data">
+      <input type="file" name="upload" required />
+      <button>Upload</button>
+    </form>
+  );
+}
+```
+
+The name and type of a file are sent by the client, so never trust them: check the content and choose the file name yourself when you store it. Don't store uploads in `public`, as only files which exist at build time are served in production (see [static assets](/browser#static-assets)). The Expo shows an [image upload](https://expo.jeasx.dev/upload) with conversion.
 
 <a id="return-values"></a>
 
@@ -158,6 +213,8 @@ The return value of a route becomes the response:
     </tr>
   </tbody>
 </table>
+
+**Please note:** `false` is a value, too, and is sent as JSON. So don't write `return user && <Profile user={user} />` in a route, but return nothing explicitly if there is nothing to show.
 
 Guards are the exception: an object returned by a guard isn't sent, but passed as props to the routes below (see [Guards](/routes#guards)).
 
@@ -209,13 +266,15 @@ export default function ({ request, reply }) {
   reply.setCookie("theme", theme, {
     path: "/",
     httpOnly: true,
-    secure: "auto", // Only sent via HTTPS, if the site uses HTTPS.
+    secure: "auto", // Only sent via HTTPS, if the request used HTTPS.
     sameSite: "lax",
     maxAge: 60 * 60 * 24 * 365,
   });
   return reply.redirect("/", 303);
 }
 ```
+
+**Please note:** `secure: "auto"` depends on `request.protocol`. Behind a reverse proxy which terminates TLS, you have to set [`trustProxy`](/configuration#trust-proxy), otherwise the cookie is sent without the `Secure` flag.
 
 A guard is a good place to read cookies (e.g. a session) once and pass the result to all routes via the [context](/jsx#context) or as props.
 
@@ -237,9 +296,66 @@ export default async function ({ request, reply }) {
 }
 ```
 
+<a id="live"></a>
+
+## Live updates
+
+To push updates to the browser, return a stream of [Server-Sent Events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events):
+
+```js
+// src/[events].js
+export default function () {
+  const encoder = new TextEncoder();
+  let timer;
+
+  const stream = new ReadableStream({
+    start(controller) {
+      const send = () => {
+        const data = JSON.stringify({ time: new Date().toISOString() });
+        controller.enqueue(encoder.encode(`data: ${data}\n\n`));
+      };
+      send();
+      timer = setInterval(send, 1000);
+    },
+    // Called when the client disconnects.
+    cancel() {
+      clearInterval(timer);
+    },
+  });
+
+  return new Response(stream, {
+    headers: {
+      "content-type": "text/event-stream; charset=utf-8",
+      "cache-control": "no-cache",
+    },
+  });
+}
+```
+
+The browser reconnects automatically if the connection is lost:
+
+```js
+// src/browser/index.js
+const events = new EventSource("/events");
+events.addEventListener("message", (event) => {
+  const { time } = JSON.parse(event.data);
+  document.querySelector("#time").textContent = time;
+});
+```
+
+**Please note:** an open stream never finishes by itself, so it keeps the server from shutting down. Set `forceCloseConnections: true` in [`FASTIFY_SERVER_OPTIONS`](/configuration#fastify-server-options), so open connections are closed when the server stops.
+
+If the browser has to send messages over the same connection, use WebSockets. A route can take over the connection with `reply.hijack()`, but upgrade requests have to be passed on to Fastify in `jeasx.config.js` first. The [WebSocket example](https://expo.jeasx.dev/websocket) in the Expo shows the complete setup for Node.js and Bun.
+
 <Highlight title="Plain JavaScript routes">
 
 Routes don't have to be JSX. For APIs, feeds or generated files, a plain `.js` or `.ts` route that returns an object, a string or a stream is often the simplest choice.
+
+</Highlight>
+
+<Highlight title="See it in action">
+
+A route can answer with anything: the Expo generates [images](https://expo.jeasx.dev/og), [PDFs](https://expo.jeasx.dev/pdf), [emails](https://expo.jeasx.dev/email) and [CSV downloads](https://expo.jeasx.dev/response), and streams live data with [Server-Sent Events](https://expo.jeasx.dev/sse).
 
 </Highlight>
 

@@ -18,6 +18,7 @@ import IconAttention from "./icons/IconAttention.svg";
       { label: "HOST & PORT", link: "#host-port" },
       { label: "JEASX_BUNDLER", link: "#jeasx-bundler" },
       { label: "jeasx.config.js", link: "#jeasx-config" },
+      { label: "Behind a reverse proxy", link: "#trust-proxy" },
       { label: "Fastify plugins", link: "#fastify-plugins" },
       { label: "Form submissions", link: "#form-submissions" },
     ]}/>
@@ -89,7 +90,7 @@ Using `JEASX_BUNDLER=bun` on Node.js requires Bun, either in your project (`npm 
 
 The configuration object from `jeasx.config.js` is imported directly into both the build process and server runtime and provides essential options for `esbuild`, `Bun` and `Fastify`, allowing you to use the full power of JavaScript (e.g. package imports) to build advanced setups. All options can also be async functions, e.g. to import build-only plugins lazily, so they aren't loaded in production.
 
-**Please note:** `jeasx.config.js` is not compiled by esbuild by default, so it can't contain JSX or TypeScript. If you need them, write your config as `jeasx.config.jsx` (or `.tsx`) and compile it with your own npm script:
+**Please note:** `jeasx.config.js` is not compiled by default, so it can't contain JSX or TypeScript. If you need them, write your config as `jeasx.config.jsx` (or `.tsx`) and compile it with your own npm script:
 
 ```sh
 esbuild jeasx.config.jsx --bundle --packages=external --outfile=jeasx.config.js --platform=node --format=esm --jsx=automatic --jsx-import-source=jsx-async-runtime
@@ -142,7 +143,7 @@ export default {
   /** @type {() => import("esbuild").BuildOptions} */
   ESBUILD_BROWSER_OPTIONS: () => ({
     define: {
-      "process.env.JOKES_API": `"https://expo.jeasx.dev/jokes/api/programming"`,
+      "process.env.API_URL": JSON.stringify("https://dummyjson.com"),
     },
   }),
 };
@@ -179,7 +180,7 @@ export default {
   /** @type {() => import("bun").BuildConfig} */
   BUN_BROWSER_OPTIONS: () => ({
     define: {
-      "process.env.JOKES_API": `"https://expo.jeasx.dev/jokes/api/programming"`,
+      "process.env.API_URL": JSON.stringify("https://dummyjson.com"),
     },
   }),
 };
@@ -233,6 +234,23 @@ export default {
 ```
 
 **Please note:** logging is turned off by default, as Jeasx passes no options to Fastify unless you configure them. Without the `logger` option, `request.log` and `fastify.log` write nothing, not even errors. The quickstart template already enables the logger as shown above.
+
+<a id="trust-proxy"></a>
+
+### Behind a reverse proxy
+
+If a reverse proxy like Caddy terminates TLS, your app only sees plain HTTP requests from the proxy. `request.protocol` is always `http`, `request.ip` is the address of the proxy, and cookies with `secure: "auto"` are sent **without** the `Secure` flag. Set `trustProxy`, so Fastify reads the original values from the `X-Forwarded-*` headers:
+
+```js
+export default {
+  /** @type {() => import("fastify").FastifyServerOptions} */
+  FASTIFY_SERVER_OPTIONS: () => ({
+    trustProxy: true,
+  }),
+};
+```
+
+**Please note:** use `true` only if your app can't be reached without the proxy, as clients could otherwise fake these headers, e.g. to bypass a rate limit based on `request.ip`. Fastify also accepts the [addresses of trusted proxies](https://fastify.dev/docs/latest/Reference/Server/#trustproxy).
 
 <a id="fastify-send-options"></a>
 

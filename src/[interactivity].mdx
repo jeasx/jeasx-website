@@ -1,0 +1,284 @@
+import { html } from "jsx-async-runtime";
+import Aside from "./components/Aside";
+import Highlight from "./components/Highlight";
+import Layout from "./components/Layout";
+import Lead from "./components/Lead";
+import Next from "./components/Next";
+import IconWarning from "./icons/IconWarning.svg";
+
+<Layout
+  title="Interactivity"
+  description="How to add interactivity in the browser with plain JavaScript, htmx, JSX components or islands"
+  category="Interactivity"
+  headline="Making pages interactive"
+  next={<Next link="/configuration" label="How to configure Jeasx?" />}
+  aside={
+    <Aside links={[
+      { label: "Pick the right tool", link: "#tools" },
+      { label: "Passing data", link: "#data" },
+      { label: "Fragments with htmx", link: "#htmx" },
+      { label: "JSX in the browser", link: "#client-jsx" },
+      { label: "Isomorphic components", link: "#isomorphic" },
+      { label: "Islands", link: "#islands" },
+    ]}/>
+  }
+>
+<Lead>
+Jeasx renders HTML on the server and sends no JavaScript by default. If a part of your page needs to be interactive, you decide how: with a few lines of plain JavaScript, with HTML fragments from the server, with the same JSX components you use on the server, or with a client-side framework.
+</Lead>
+
+<a id="tools"></a>
+
+## Pick the smallest tool that does the job
+
+- **Links and forms** need no JavaScript at all and cover more than you may think (see [forms](/requests#forms)).
+- **Plain JavaScript** in `index.js` is enough for small enhancements, e.g. a confirmation dialog (see the [tutorial](/tutorial#browser)).
+- **[htmx](#htmx)** updates parts of a page with HTML fragments rendered by your routes.
+- **[JSX in the browser](#client-jsx)** renders your components without a round trip to the server.
+- **[Islands](#islands)** embed rich widgets built with Preact, React, Vue or Svelte.
+
+All browser code starts in an `index.js` (or `.ts`, `.jsx`, `.tsx`) file, which is bundled for you (see [CSS & JavaScript](/browser#css-javascript)).
+
+<a id="data"></a>
+
+## Passing data to the browser
+
+Pass data from the server to browser code via `data-*` attributes. Objects are serialized to escaped JSON automatically:
+
+```jsx
+// Server: render an element with its initial data
+<div class="counter" data-props={{ start: 5 }}></div>
+```
+
+```js
+// Browser: src/browser/index.js
+document.querySelectorAll(".counter").forEach((element) => {
+  const { start } = JSON.parse(element.dataset.props);
+  // start your widget here
+});
+```
+
+Everything you pass this way is visible to your visitors, so pick only the fields the browser needs instead of a complete database record.
+
+<a id="htmx"></a>
+
+## Fragments with htmx
+
+[htmx](https://four.htmx.org) requests HTML from the server and swaps it into the page. This fits Jeasx very well, as every route can return a fragment instead of a full page. Install it with `npm install htmx.org` and import it in your browser code:
+
+```js
+// src/browser/index.js
+import "htmx.org";
+```
+
+The page contains the search field and an empty element for the results:
+
+```jsx
+// src/search/[index].jsx
+import Layout from "../components/Layout";
+
+export default function () {
+  return (
+    <Layout title="Search">
+      <input
+        type="search"
+        name="q"
+        aria-label="Search"
+        hx-get="/search/results"
+        hx-trigger="input changed delay:300ms"
+        hx-target="#results"
+      />
+      <div id="results"></div>
+    </Layout>
+  );
+}
+```
+
+A second route renders just the results, without a layout:
+
+```jsx
+// src/search/[results].jsx
+export default async function ({ request }) {
+  const books = await findBooks(request.query.q ?? "");
+  return books.length === 0 ? (
+    <p>Nothing found.</p>
+  ) : (
+    <ul>
+      {books.map((book) => (
+        <li>{book.title}</li>
+      ))}
+    </ul>
+  );
+}
+```
+
+The Expo shows more patterns, e.g. [click to edit](https://expo.jeasx.dev/htmx), [infinite scroll](https://expo.jeasx.dev/infinite-scroll) and [template fragments](https://expo.jeasx.dev/fragments), which render a part of a page without a separate route.
+
+<a id="client-jsx"></a>
+
+## JSX in the browser
+
+The JSX runtime of Jeasx has no dependencies and also runs in the browser, where it adds about 2 KB (gzipped) to your bundle. `jsxToString` turns a component into an HTML string, which you put into the page. There is no virtual DOM and no hydration, and async components work as well:
+
+```jsx
+// src/browser/index.jsx
+import { jsxToString } from "jsx-async-runtime";
+
+async function Weather({ city }) {
+  const response = await fetch(`/api/weather?city=${encodeURIComponent(city)}`);
+  const { temperature } = await response.json();
+  return (
+    <p>
+      {city}: {temperature} °C
+    </p>
+  );
+}
+
+const element = document.querySelector("#weather");
+element.innerHTML = await jsxToString(<Weather city={element.dataset.city} />);
+```
+
+Text is escaped like on the server, so the result is safe to use with `innerHTML`.
+
+**Please note:** components are rendered to HTML, so functions can't be used as event handlers. Listen for events on an element which stays in the page, e.g. `document`, instead of adding listeners to markup that is replaced with the next render.
+
+<a id="isomorphic"></a>
+
+## Isomorphic components
+
+As the same JSX runs in both places, a component can render the first page on the server and update itself in the browser. If you build it on top of a plain HTML form, it even works without JavaScript.
+
+The component renders the state and carries it along in a `data-*` attribute:
+
+```jsx
+// src/components/TodoList.jsx
+export default function TodoList({ todos }) {
+  return (
+    <form method="post" action="/todos" id="todos" data-todos={todos}>
+      <ul>
+        {todos.map(({ id, label, done }) => (
+          <li>
+            <button name="toggle" value={id}>
+              {done ? "✅" : "⬜"} {label}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </form>
+  );
+}
+```
+
+The route renders the page and handles the form:
+
+```jsx
+// src/[todos].jsx
+import Layout from "./components/Layout";
+import TodoList from "./components/TodoList";
+import { getTodos, toggleTodo } from "./lib/todos";
+
+export default function ({ request, reply }) {
+  if (request.method === "POST") {
+    toggleTodo(Number(request.body?.toggle));
+    return reply.redirect("/todos", 303);
+  }
+  return (
+    <Layout title="Todos">
+      <TodoList todos={getTodos()} />
+    </Layout>
+  );
+}
+```
+
+In the browser, a script takes over the form. It renders the new state with the same component and saves the change in the background:
+
+```jsx
+// src/browser/index.jsx
+import { jsxToString } from "jsx-async-runtime";
+import TodoList from "../components/TodoList";
+
+document.addEventListener("submit", async (event) => {
+  const form = event.target.closest("#todos");
+  if (!form) {
+    return;
+  }
+  event.preventDefault();
+  const id = Number(event.submitter.value);
+  const todos = JSON.parse(form.dataset.todos).map((todo) =>
+    todo.id === id ? { ...todo, done: !todo.done } : todo,
+  );
+  form.outerHTML = await jsxToString(<TodoList todos={todos} />);
+  await fetch("/todos", {
+    method: "POST",
+    body: new URLSearchParams({ toggle: String(id) }),
+  });
+});
+```
+
+This is the basic idea. A real app also has to handle failed requests and restore the focus, as the focused button is replaced by the update. The [todos example](https://expo.jeasx.dev/todos) shows a small reusable helper which takes care of both.
+
+<Highlight title="Keep server code out of shared components" icon={html(IconWarning)} variant={true}>
+
+Everything a browser script imports ends up in the public bundle, including the imports of your shared components. So load data in the route and pass it down as props, instead of importing a database module or reading secrets in a component you also use in the browser.
+
+</Highlight>
+
+<a id="islands"></a>
+
+## Islands with Preact, React, Vue or Svelte
+
+For widgets with a lot of client-side state, embed a component of a UI framework as an island in an otherwise static page. This example uses [Preact](https://preactjs.com). Install it with `npm install preact preact-render-to-string`.
+
+Jeasx compiles JSX for its own runtime. A comment at the top of a file tells the bundler to compile it for another one:
+
+```jsx
+// src/islands/Counter.jsx
+/** @jsxImportSource preact */
+import { useState } from "preact/hooks";
+
+export default function Counter({ start }) {
+  const [count, setCount] = useState(start);
+  return <button onClick={() => setCount(count + 1)}>Clicked {count} times</button>;
+}
+```
+
+On the server, render the component to a string and wrap it with `html()`, so visitors see it before any JavaScript has loaded. This file contains JSX for Jeasx, so create the Preact element with `h()`:
+
+```jsx
+// src/components/CounterIsland.jsx
+import { html } from "jsx-async-runtime";
+import { h } from "preact";
+import { render } from "preact-render-to-string";
+import Counter from "../islands/Counter";
+
+export default function CounterIsland(props) {
+  return (
+    <div class="counter" data-props={props}>
+      {html(render(h(Counter, props)))}
+    </div>
+  );
+}
+```
+
+In the browser, hydrate it with the same props:
+
+```jsx
+// src/browser/index.jsx
+/** @jsxImportSource preact */
+import { hydrate } from "preact";
+import Counter from "../islands/Counter";
+
+document.querySelectorAll(".counter").forEach((element) => {
+  hydrate(<Counter {...JSON.parse(element.dataset.props)} />, element);
+});
+```
+
+Now use `<CounterIsland start={5} />` in your routes like any other component. React works the same way with its own packages. Vue and Svelte additionally need a build plugin in `jeasx.config.js`.
+
+<Highlight title="See it in action">
+
+The Expo shows [isomorphic apps](https://expo.jeasx.dev/todos), [client-side JSX](https://expo.jeasx.dev/client-jsx), and complete setups for [React](https://expo.jeasx.dev/react), [Preact](https://expo.jeasx.dev/preact), [Vue](https://expo.jeasx.dev/vue), [Svelte](https://expo.jeasx.dev/svelte), [Lit](https://expo.jeasx.dev/lit) and [Alpine.js](https://expo.jeasx.dev/alpine). [Mixed islands](https://expo.jeasx.dev/islands) loads each framework only when it's needed, and the [showdown](https://expo.jeasx.dev/showdown) builds the same widget with all of them.
+
+</Highlight>
+
+</Layout>

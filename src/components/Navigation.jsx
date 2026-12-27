@@ -45,6 +45,7 @@ const NAV_ITEMS = [
       { label: "Async & Streaming", link: "/async" },
       { label: "Errors & Logging", link: "/errors" },
       { label: "CSS & JavaScript", link: "/browser" },
+      { label: "Interactivity", link: "/interactivity" },
     ],
   },
   {

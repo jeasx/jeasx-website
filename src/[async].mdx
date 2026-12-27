@@ -88,7 +88,7 @@ Data that many components need (e.g. the current user or site settings) can be l
 
 <Highlight title="Why no data loaders?" icon={html(IconSpeed)}>
 
-Frameworks like Next.js or Remix need special APIs to load data, because components may also run in the browser. In Jeasx, everything runs on the server, so a plain `await` is all it takes.
+Frameworks like Next.js or Remix need special APIs to load data, because components may also run in the browser. In Jeasx, pages are rendered on the server only, so a plain `await` is all it takes.
 
 </Highlight>
 
@@ -235,6 +235,8 @@ A request that never answers keeps the page waiting forever. This also applies w
 const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
 ```
 
+For expensive calls, you can also stop waiting as soon as the client is gone. The [parallel loading example](https://expo.jeasx.dev/parallel) in the Expo shows how to create an abort signal from the `close` event of the request.
+
 <a id="caching"></a>
 
 ## Caching
@@ -243,14 +245,43 @@ Data that rarely changes doesn't have to be loaded for every request. A simple i
 
 ```js
 // src/services/settings.js
+const TTL = 60_000; // Milliseconds
+
 export function loadSettings() {
+  const cached = globalThis.settingsCache;
+  if (cached && cached.expires > Date.now()) {
+    return cached.promise;
+  }
+
   // Keep the promise, so parallel requests share a single fetch.
-  globalThis.settings ??= fetch("https://cms.example.com/settings").then((r) => r.json());
-  return globalThis.settings;
+  const promise = fetchSettings();
+  globalThis.settingsCache = { promise, expires: Date.now() + TTL };
+
+  // Don't keep a failed request, so the next one tries again.
+  promise.catch(() => {
+    if (globalThis.settingsCache?.promise === promise) {
+      globalThis.settingsCache = undefined;
+    }
+  });
+  return promise;
+}
+
+async function fetchSettings() {
+  const response = await fetch("https://cms.example.com/settings", {
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!response.ok) {
+    throw new Error(`Loading settings failed: ${response.status}`);
+  }
+  return await response.json();
 }
 ```
 
-Use distinctive names for such keys, so they don't clash with other globals. Remember that such a cache lives as long as the server process and isn't shared between multiple instances. If it should refresh, store a timestamp next to it. For whole pages, set a `cache-control` header (see [Requests & Responses](/requests#status-headers)) and let a CDN or reverse proxy do the caching.
+Use distinctive names for such keys, so they don't clash with other globals. Remember that such a cache isn't shared between multiple instances of your app. Never put data of a single visitor into it, as all visitors get the same result.
+
+If several components need the same data during one request (e.g. the current user), keep the promise in the [context](/jsx#context) instead: `this.user ??= loadUser(this.request);`. Every request has its own context, so nothing is shared between visitors.
+
+For whole pages, set a `cache-control` header (see [Requests & Responses](/requests#status-headers)) and let a CDN or reverse proxy do the caching. The Expo shows how to cache the [markup of a component](https://expo.jeasx.dev/component-cache) and how to [load data once per request](https://expo.jeasx.dev/loader).
 
 <a id="off"></a>
 
@@ -284,7 +315,7 @@ Open the network tab of your browser and check that the first bytes of a slow pa
 
 <Highlight title="See it in action">
 
-The Expo shows [streaming HTML](https://expo.jeasx.dev/streaming), [out-of-order streaming](https://expo.jeasx.dev/out-of-order) and [Server-Sent Events](https://expo.jeasx.dev/sse).
+The Expo shows [parallel loading](https://expo.jeasx.dev/parallel), [streaming HTML](https://expo.jeasx.dev/streaming), [out-of-order streaming](https://expo.jeasx.dev/out-of-order), [lazy loading](https://expo.jeasx.dev/lazy-load) and [Server-Sent Events](https://expo.jeasx.dev/sse).
 
 </Highlight>
 
