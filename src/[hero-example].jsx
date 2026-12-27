@@ -1,17 +1,22 @@
 export default function ({ request }) {
-  const repo = request.query.repo ?? "jeasx/jeasx";
+  const { q = "pizza" } = request.query;
   return (
     <html lang="en">
-      <body class="html-first">
-        <h1>JSX === JavaScript with tags</h1>
-        <Stars repo={repo} />
+      <body>
+        <h1>What's for dinner?</h1>
+        <form>
+          <input type="search" name="q" value={q} />
+        </form>
+        <Recipes q={q} />
       </body>
     </html>
   );
 }
 
-async function Stars({ repo }) {
-  const res = await fetch(`https://api.github.com/repos/${repo}`);
-  const { stargazers_count } = await res.json();
-  return <p>{stargazers_count} ⭐ and counting</p>;
+async function Recipes({ q }) {
+  const url = "https://dummyjson.com/recipes/search?q=";
+  const res = await fetch(url + encodeURIComponent(q));
+  const { recipes } = await res.json();
+  // prettier-ignore
+  return <ul>{recipes.map((r) => <li>{r.name}</li>)}</ul>;
 }
