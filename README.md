@@ -9,7 +9,7 @@ bun install
 bun run dev     # dev server with hot reload at http://localhost:3000
 ```
 
-Pages are written as [MDX](https://mdxjs.com) files in `src/` (filename equals the route, e.g. `src/[quickstart].mdx` → `/quickstart`) and can import JSX components from `src/components/`. `jeasx.config.js` wires the esbuild build: the MDX plugin (with `jsx-async-runtime` so JSX can render server-side, and `rehype-prism-plus` for code highlighting), cache-buster URLs, and static-file caching headers.
+Pages are written as [MDX](https://mdxjs.com) files in `src/` (filename equals the route, e.g. `src/[quickstart].mdx` → `/quickstart`) and can import JSX components from `src/components/`. `jeasx.config.js` wires the Bun and esbuild builds: a shared MDX plugin (with `jsx-async-runtime` so JSX can render server-side, and `rehype-prism-plus` for code highlighting), cache-buster URLs, and static-file caching headers.
 
 ## Static site generation
 

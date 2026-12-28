@@ -8,7 +8,7 @@
     "dev": "jeasx dev"
   },
   "dependencies": {
-    "@mdx-js/esbuild": "3.1.1",
+    "@mdx-js/mdx": "3.1.1",
     "jeasx": "3.4.3",
     "pagefind": "1.6.0",
     "prismjs": "1.30.0",

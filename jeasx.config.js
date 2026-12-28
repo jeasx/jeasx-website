@@ -1,22 +1,14 @@
+import { mdx } from "./jeasx.plugins.js";
+
 const NODE_ENV_IS_DEVELOPMENT = process.env.NODE_ENV === "development";
 
 export default {
   /** @type {() => Promise<import("esbuild").BuildOptions>} */
-  ESBUILD_SERVER_OPTIONS: async () => {
-    return {
-      define: { "process.env.BUILD_ID": `"${Date.now().toString(36)}"` },
-      loader: { ".svg": "text" },
-      plugins: [
-        (await import("@mdx-js/esbuild")).default({
-          development: NODE_ENV_IS_DEVELOPMENT,
-          jsxImportSource: "jsx-async-runtime",
-          elementAttributeNameCase: "html",
-          stylePropertyNameCase: "css",
-          rehypePlugins: [(await import("rehype-prism-plus")).default],
-        }),
-      ],
-    };
-  },
+  ESBUILD_SERVER_OPTIONS: async () => ({
+    define: { "process.env.BUILD_ID": `"${Date.now().toString(36)}"` },
+    loader: { ".svg": "text" },
+    plugins: [await mdx()],
+  }),
 
   /** @type {() => import("esbuild").BuildOptions} */
   ESBUILD_BROWSER_OPTIONS: () => ({
@@ -24,21 +16,11 @@ export default {
   }),
 
   /** @type {() => Promise<import("bun").BuildConfig>} */
-  BUN_SERVER_OPTIONS: async () => {
-    return {
-      define: { "process.env.BUILD_ID": `"${Date.now().toString(36)}"` },
-      loader: { ".svg": "text" },
-      plugins: [
-        (await import("@mdx-js/esbuild")).default({
-          development: NODE_ENV_IS_DEVELOPMENT,
-          jsxImportSource: "jsx-async-runtime",
-          elementAttributeNameCase: "html",
-          stylePropertyNameCase: "css",
-          rehypePlugins: [(await import("rehype-prism-plus")).default],
-        }),
-      ],
-    };
-  },
+  BUN_SERVER_OPTIONS: async () => ({
+    define: { "process.env.BUILD_ID": `"${Date.now().toString(36)}"` },
+    loader: { ".svg": "text" },
+    plugins: [await mdx()],
+  }),
 
   /** @type {() => import("bun").BuildConfig} */
   BUN_BROWSER_OPTIONS: () => ({
