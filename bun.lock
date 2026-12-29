@@ -6,7 +6,7 @@
       "name": "jeasx-website",
       "dependencies": {
         "@mdx-js/mdx": "3.1.1",
-        "jeasx": "3.4.3",
+        "jeasx": "3.4.4",
         "pagefind": "1.6.0",
         "prismjs": "1.30.0",
         "rehype-prism-plus": "2.0.2",
@@ -198,7 +198,7 @@
 
     "fast-deep-equal": ["fast-deep-equal@3.1.5", "", {}, "sha512-FtbypQDYF6ec2oKHa0VSv9i/6OLyorn5YhL0q72e4VVu8Inec6UaCbRBhvEVluXXr6JO3Y/612ajh9VnS1N2wQ=="],
 
-    "fast-json-stringify": ["fast-json-stringify@7.4.2", "", { "dependencies": { "@fastify/merge-json-schemas": "^0.2.0", "ajv": "^8.12.0", "ajv-formats": "^3.0.1", "fast-uri": "^4.0.0", "json-schema-ref-resolver": "^3.0.0", "rfdc": "^1.2.0" } }, "sha512-8ny81GoeOLzhwDjwZ2i8yvjpVvWRgKwYufeOU4oUV9vucQWIq5w3EXL/Ey13uTecitDmjowZvetJchlA0oelyw=="],
+    "fast-json-stringify": ["fast-json-stringify@7.4.3", "", { "dependencies": { "@fastify/merge-json-schemas": "^0.2.0", "ajv": "^8.12.0", "ajv-formats": "^3.0.1", "fast-uri": "^4.0.0", "json-schema-ref-resolver": "^3.0.0", "rfdc": "^1.2.0" } }, "sha512-yX9dJhijhjd8welmVG8WgvjRYq9uvuJ9+VfkXMuSNkbPVfUKsVfZmPzYsIQIoyKiTJGuo8pLoOH7J+Ji4uJi0A=="],
 
     "fast-querystring": ["fast-querystring@1.1.2", "", { "dependencies": { "fast-decode-uri-component": "^1.0.1" } }, "sha512-g6KuKWmFXc0fID8WWH0jit4g0AGBoJhCkJMb1RmbsSEUNvQ+ZC8D6CUZ+GtF8nMzSPXnhiePyyqqipzNNEnHjg=="],
 
@@ -244,13 +244,13 @@
 
     "is-plain-obj": ["is-plain-obj@4.1.0", "", {}, "sha512-+Pgi+vMuUNkJyExiMBt5IlFoMyKnr5zhJ4Uspz58WOhBF5QoIZkFyNHIbBAtHwzVAgk5RtndVNsDRN61/mmDqg=="],
 
-    "jeasx": ["jeasx@3.4.3", "", { "dependencies": { "@fastify/send": "4.2.1", "@types/node": "26.6.12", "esbuild": "0.28.2", "fastify": "5.12.10", "jsx-async-runtime": "4.0.2" }, "bin": { "jeasx": "cli.js" } }, "sha512-1BjBhofPKPGtDsFS60K+z/afdKHpgjcnD9XNwrHMMKdeI2HM0Qq6nSiekg/ReVESk1kKzBdXHoIB3Abs4rkL4w=="],
+    "jeasx": ["jeasx@3.4.4", "", { "dependencies": { "@fastify/send": "4.2.1", "@types/node": "26.6.12", "esbuild": "0.28.2", "fastify": "5.12.10", "jsx-async-runtime": "4.0.3" }, "bin": { "jeasx": "cli.js" } }, "sha512-txOeY+bzaoKb0a/kwzHHAV4IxDdPsjvttoqGi/CXiErLoU4C+fNkVkE2i350vuzy3b9vK6ONl4u74+/PeZSFdw=="],
 
     "json-schema-ref-resolver": ["json-schema-ref-resolver@3.0.1", "", { "dependencies": { "dequal": "^2.0.3" } }, "sha512-w+HwgljXpVwZ3IidoUR1qPZxSOQ+NRQWuVe6a5pe8XbHsNZE4UAwVPUvzZagn7yBKbJtt6UJnRFYbNTRPZI45Q=="],
 
     "json-schema-traverse": ["json-schema-traverse@1.0.0", "", {}, "sha512-NM8/P9n3XjXhIZn1lLhkFaACTOURQXjWhV4BA/RnOv8xvgqtqpAX9IO4mRQxSx1Rlo4tqzeqb0sOlruaOy3dug=="],
 
-    "jsx-async-runtime": ["jsx-async-runtime@4.0.2", "", {}, "sha512-Ra+XteypWhWOe4KqxIULVNnjs+i9QFm7UPxUnqyEJCAZqZ++mEpoSbjD4EFT2GIsjobs0UvrLr9VoulL31u8Xw=="],
+    "jsx-async-runtime": ["jsx-async-runtime@4.0.3", "", {}, "sha512-ZPTZQtduhOvRxjdN0BYJvarXDufcTubDAeNUWMFdn5tSRdwI146DVsNIM+v2vHNmkD8NqfjLuWiFaDDqf+NXLw=="],
 
     "light-my-request": ["light-my-request@6.8.4", "", { "dependencies": { "@fastify/deepmerge": "^3.1.0", "cookie": "^2.0.0", "process-warning": "^5.0.0", "set-cookie-parser": "^4.0.0" } }, "sha512-As7TK6TLedSWqXyRhISJw2BHXYFsxI7CzmuX2nyJYsh3S7GRoVg/zXpAMbl4SY3Masq8wE/Y0n7a5SSpiNqFAQ=="],
 
